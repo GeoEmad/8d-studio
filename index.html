@@ -844,73 +844,154 @@
         return state.audioCtx;
       }
 
-      function buildAudioGraph(ctx) {
-        nodes.segmentGain = ctx.createGain();
-        nodes.eqLow = ctx.createBiquadFilter();
-        nodes.eqLow.type = 'lowshelf';
-        nodes.eqLow.frequency.value = 120;
+      // -----------------------------------------------------------------------
+      // SHARED PROCESSING CHAIN
+      // One builder, used by the live graph and by the offline WAV render, so the
+      // exported file always carries exactly the chain the preview plays.
+      // -----------------------------------------------------------------------
+      function buildProcessingChain(ctx, c) {
+        c.segmentGain = ctx.createGain();
 
-        nodes.eqMid = ctx.createBiquadFilter();
-        nodes.eqMid.type = 'peaking';
-        nodes.eqMid.frequency.value = 1000;
-        nodes.eqMid.Q.value = 1.0;
+        c.eqLow = ctx.createBiquadFilter();
+        c.eqLow.type = 'lowshelf';
+        c.eqLow.frequency.value = 120;
 
-        nodes.eqHigh = ctx.createBiquadFilter();
-        nodes.eqHigh.type = 'highshelf';
-        nodes.eqHigh.frequency.value = 6000;
+        c.eqMid = ctx.createBiquadFilter();
+        c.eqMid.type = 'peaking';
+        c.eqMid.frequency.value = 1000;
+        c.eqMid.Q.value = 1.0;
 
-        nodes.shaper = ctx.createWaveShaper();
-        nodes.shaper.curve = makeDistortionCurve(state.driveAmount);
-        nodes.shaper.oversample = '2x';
+        c.eqHigh = ctx.createBiquadFilter();
+        c.eqHigh.type = 'highshelf';
+        c.eqHigh.frequency.value = 6000;
 
-        nodes.toneLpf = ctx.createBiquadFilter();
-        nodes.toneLpf.type = 'lowpass';
-        nodes.toneLpf.frequency.value = state.toneLpfHz;
+        c.shaper = ctx.createWaveShaper();
+        c.shaper.curve = makeDistortionCurve(state.driveAmount);
+        c.shaper.oversample = '2x';
 
-        nodes.airLpf = ctx.createBiquadFilter();
-        nodes.airLpf.type = 'lowpass';
-        nodes.airLpf.frequency.value = 20000;
+        c.toneLpf = ctx.createBiquadFilter();
+        c.toneLpf.type = 'lowpass';
+        c.toneLpf.frequency.value = state.toneLpfHz;
+
+        c.airLpf = ctx.createBiquadFilter();
+        c.airLpf.type = 'lowpass';
+        c.airLpf.frequency.value = 20000;
 
         // HRTF 3D Panner
-        nodes.panner = ctx.createPanner();
-        nodes.panner.panningModel = 'HRTF';
-        nodes.panner.distanceModel = state.distanceModel;
-        nodes.panner.refDistance = 1.0;
-        nodes.panner.maxDistance = 20.0;
-        nodes.panner.rolloffFactor = 1.15;
-        nodes.panner.coneInnerAngle = 360;
-        nodes.panner.coneOuterAngle = 360;
+        c.panner = ctx.createPanner();
+        c.panner.panningModel = 'HRTF';
+        c.panner.distanceModel = state.distanceModel;
+        c.panner.refDistance = 1.0;
+        c.panner.maxDistance = 20.0;
+        c.panner.rolloffFactor = 1.15;
+        c.panner.coneInnerAngle = 360;
+        c.panner.coneOuterAngle = 360;
 
         // Bypass vs Spatial crossfade
-        nodes.dryDirectGain = ctx.createGain();
-        nodes.wetSpatialGain = ctx.createGain();
-        nodes.dryDirectGain.gain.value = state.bypass8D ? 1 : 0;
-        nodes.wetSpatialGain.gain.value = state.bypass8D ? 0 : 1;
+        c.dryDirectGain = ctx.createGain();
+        c.wetSpatialGain = ctx.createGain();
 
         // Haas Stereo Widener
-        nodes.haasSplitter = ctx.createChannelSplitter(2);
-        nodes.haasMerger = ctx.createChannelMerger(2);
-        nodes.haasRightDelay = ctx.createDelay(0.05);
-        nodes.haasRightDelay.delayTime.value = state.haasMs / 1000;
+        c.haasSplitter = ctx.createChannelSplitter(2);
+        c.haasMerger = ctx.createChannelMerger(2);
+        c.haasRightDelay = ctx.createDelay(0.05);
 
         // Reverb
-        nodes.reverbConvolver = ctx.createConvolver();
-        nodes.reverbConvolver.buffer = createImpulseResponse(ctx, state.reverbRoom, state.reverbDecay);
-        nodes.reverbWet = ctx.createGain();
-        nodes.reverbDry = ctx.createGain();
+        c.reverbConvolver = ctx.createConvolver();
+        c.reverbConvolver.buffer = createImpulseResponse(ctx, state.reverbRoom, state.reverbDecay);
+        c.reverbWet = ctx.createGain();
+        c.reverbDry = ctx.createGain();
 
         // Ping-Pong Delay
-        nodes.delayL = ctx.createDelay(1.0);
-        nodes.delayR = ctx.createDelay(1.0);
-        nodes.delayFbL = ctx.createGain();
-        nodes.delayFbR = ctx.createGain();
-        nodes.delayWet = ctx.createGain();
-        nodes.delayMerger = ctx.createChannelMerger(2);
+        c.delayL = ctx.createDelay(1.0);
+        c.delayR = ctx.createDelay(1.0);
+        c.delayFbL = ctx.createGain();
+        c.delayFbR = ctx.createGain();
+        c.delayWet = ctx.createGain();
+        c.delayMerger = ctx.createChannelMerger(2);
 
-        // Master + Metering
-        nodes.masterGain = ctx.createGain();
-        nodes.masterGain.gain.value = state.masterVolume;
+        // Master
+        c.masterGain = ctx.createGain();
 
+        // Wire main processing chain
+        c.segmentGain.connect(c.eqLow);
+        c.eqLow.connect(c.eqMid);
+        c.eqMid.connect(c.eqHigh);
+        c.eqHigh.connect(c.shaper);
+        c.shaper.connect(c.toneLpf);
+
+        // Spatial branch
+        c.toneLpf.connect(c.airLpf);
+        c.airLpf.connect(c.panner);
+        c.panner.connect(c.wetSpatialGain);
+
+        // Dry bypass branch
+        c.toneLpf.connect(c.dryDirectGain);
+
+        // Merge into Haas widener
+        c.postSpatialBus = ctx.createGain();
+        c.wetSpatialGain.connect(c.postSpatialBus);
+        c.dryDirectGain.connect(c.postSpatialBus);
+
+        c.postSpatialBus.connect(c.haasSplitter);
+        c.haasSplitter.connect(c.haasMerger, 0, 0);
+        c.haasSplitter.connect(c.haasRightDelay, 1);
+        c.haasRightDelay.connect(c.haasMerger, 0, 1);
+
+        // Reverb send
+        c.haasMerger.connect(c.reverbDry);
+        c.haasMerger.connect(c.reverbConvolver);
+        c.reverbConvolver.connect(c.reverbWet);
+        c.reverbDry.connect(c.masterGain);
+        c.reverbWet.connect(c.masterGain);
+
+        // Ping-pong delay send
+        c.haasMerger.connect(c.delayL);
+        c.delayL.connect(c.delayR);
+        c.delayR.connect(c.delayFbR);
+        c.delayFbR.connect(c.delayL);
+        c.delayL.connect(c.delayMerger, 0, 0);
+        c.delayR.connect(c.delayMerger, 0, 1);
+        c.delayMerger.connect(c.delayWet);
+        c.delayWet.connect(c.masterGain);
+
+        return c;
+      }
+
+      // Static chain parameters, identical for the live graph and the offline
+      // render. `at` is a context time; pass 0 for an offline render.
+      function setChainParams(c, at) {
+        const when = Math.max(0, at);
+        const set = (param, v) => {
+          try { param.cancelScheduledValues(when); } catch (_) {}
+          param.setValueAtTime(v, when);
+        };
+        set(c.eqLow.gain, state.eqBass);
+        set(c.eqMid.gain, state.eqMid);
+        set(c.eqHigh.gain, state.eqTreble);
+        set(c.toneLpf.frequency, state.toneLpfHz);
+        set(c.haasRightDelay.delayTime, state.haasMs / 1000);
+        set(c.masterGain.gain, state.masterVolume);
+
+        const revMix = state.reverbEnabled ? state.reverbMix : 0;
+        set(c.reverbWet.gain, revMix);
+        set(c.reverbDry.gain, 1 - revMix * 0.45);
+
+        set(c.delayL.delayTime, state.delayTime);
+        set(c.delayR.delayTime, state.delayTime);
+        set(c.delayFbR.gain, state.delayEnabled ? state.delayFeedback : 0);
+        set(c.delayWet.gain, state.delayEnabled ? state.delayMix : 0);
+
+        set(c.dryDirectGain.gain, state.bypass8D ? 1 : 0);
+        set(c.wetSpatialGain.gain, state.bypass8D ? 0 : 1);
+        c.panner.distanceModel = state.distanceModel;
+      }
+
+      function buildAudioGraph(ctx) {
+        buildProcessingChain(ctx, nodes);
+        setChainParams(nodes, 0);
+
+        // Metering
         nodes.meterSplitter = ctx.createChannelSplitter(2);
         nodes.analyserL = ctx.createAnalyser();
         nodes.analyserR = ctx.createAnalyser();
@@ -918,49 +999,6 @@
         nodes.analyserL.fftSize = 256;
         nodes.analyserR.fftSize = 256;
         nodes.analyserMix.fftSize = 128;
-
-        // Wire main processing chain
-        nodes.segmentGain.connect(nodes.eqLow);
-        nodes.eqLow.connect(nodes.eqMid);
-        nodes.eqMid.connect(nodes.eqHigh);
-        nodes.eqHigh.connect(nodes.shaper);
-        nodes.shaper.connect(nodes.toneLpf);
-
-        // Spatial branch
-        nodes.toneLpf.connect(nodes.airLpf);
-        nodes.airLpf.connect(nodes.panner);
-        nodes.panner.connect(nodes.wetSpatialGain);
-
-        // Dry bypass branch
-        nodes.toneLpf.connect(nodes.dryDirectGain);
-
-        // Merge into Haas widener
-        const postSpatialBus = ctx.createGain();
-        nodes.wetSpatialGain.connect(postSpatialBus);
-        nodes.dryDirectGain.connect(postSpatialBus);
-
-        postSpatialBus.connect(nodes.haasSplitter);
-        nodes.haasSplitter.connect(nodes.haasMerger, 0, 0);
-        nodes.haasSplitter.connect(nodes.haasRightDelay, 1);
-        nodes.haasRightDelay.connect(nodes.haasMerger, 0, 1);
-
-        // Reverb send
-        nodes.haasMerger.connect(nodes.reverbDry);
-        nodes.haasMerger.connect(nodes.reverbConvolver);
-        nodes.reverbConvolver.connect(nodes.reverbWet);
-
-        nodes.reverbDry.connect(nodes.masterGain);
-        nodes.reverbWet.connect(nodes.masterGain);
-
-        // Ping-pong delay send
-        nodes.haasMerger.connect(nodes.delayL);
-        nodes.delayL.connect(nodes.delayR);
-        nodes.delayR.connect(nodes.delayFbR);
-        nodes.delayFbR.connect(nodes.delayL);
-        nodes.delayL.connect(nodes.delayMerger, 0, 0);
-        nodes.delayR.connect(nodes.delayMerger, 0, 1);
-        nodes.delayMerger.connect(nodes.delayWet);
-        nodes.delayWet.connect(nodes.masterGain);
 
         // Output & Analysers
         nodes.masterGain.connect(ctx.destination);
@@ -1878,88 +1916,100 @@
           const sr = state.audioBuffer.sampleRate;
           const off = new OfflineAudioContext(2, Math.ceil(outDur * sr), sr);
 
+          // Build the same chain the live graph builds, inside the offline context
+          const chain = buildProcessingChain(off, {});
+          setChainParams(chain, 0);
+          chain.masterGain.connect(off.destination);
+
           const src = off.createBufferSource();
           src.buffer = state.audioBuffer;
           src.playbackRate.value = state.playbackRate;
+          src.connect(chain.segmentGain);
 
-          const segGain = off.createGain();
-          const eqLow = off.createBiquadFilter(); eqLow.type = 'lowshelf'; eqLow.frequency.value = 120; eqLow.gain.value = state.eqBass;
-          const eqMid = off.createBiquadFilter(); eqMid.type = 'peaking'; eqMid.frequency.value = 1000; eqMid.gain.value = state.eqMid;
-          const eqHigh = off.createBiquadFilter(); eqHigh.type = 'highshelf'; eqHigh.frequency.value = 6000; eqHigh.gain.value = state.eqTreble;
-          const toneLpf = off.createBiquadFilter(); toneLpf.type = 'lowpass'; toneLpf.frequency.value = state.toneLpfHz;
+          // Automate the spatial trajectory with the same glide the live graph uses
+          const stepSec = 1 / 60;
+          const tau = Math.max(0.01, state.glideMs / 1000 / 3);
 
-          const panner = off.createPanner();
-          panner.panningModel = 'HRTF';
-          panner.distanceModel = state.distanceModel;
-          panner.refDistance = 1.0;
-          panner.maxDistance = 20.0;
-          panner.rolloffFactor = 1.15;
-
-          const master = off.createGain();
-          master.gain.value = state.masterVolume;
-
-          // Automate spatial trajectory at 25 steps/sec
-          const stepSec = 0.04;
-          let phase = 0;
-          for (let t = 0; t <= outDur; t += stepSec) {
+          const spatialAt = (t, phaseRef) => {
             const trackT = state.trimStart + t * state.playbackRate;
             const seg = findActiveSegment(trackT);
             let az = state.azimuthDeg;
             let dist = state.distance;
             let elev = state.elevation;
-            let gVal = seg ? (seg.muted ? 0 : seg.gain) : 1.0;
+            const gVal = seg ? (seg.muted ? 0 : seg.gain) : 1.0;
 
             if (seg && seg.mode === 'left') { az = -90; dist = seg.distance; elev = 0; }
             else if (seg && seg.mode === 'right') { az = 90; dist = seg.distance; elev = 0; }
             else if (seg && seg.mode === 'center') { az = 0; dist = seg.distance; elev = 0; }
             else if (seg && seg.mode === 'custom') { az = seg.angle; dist = seg.distance; }
             else if (state.motionMode !== 'manual') {
-              phase += stepSec * state.orbitSpeed * Math.PI * 2;
-              if (state.motionMode === 'orbitCW') az = ((phase * 180) / Math.PI) % 360;
-              else if (state.motionMode === 'orbitCCW') az = ((-phase * 180) / Math.PI) % 360;
-              else if (state.motionMode === 'pendulum') az = Math.sin(phase) * 95;
-              else if (state.motionMode === 'figure8') { az = Math.sin(phase) * 110; dist = Math.max(0.6, state.distance * (0.65 + 0.45 * Math.cos(phase * 2))); }
-              else if (state.motionMode === 'frontBack') { const zO = Math.cos(phase); az = zO >= 0 ? 0 : 180; dist = Math.max(0.5, state.distance * (0.4 + 0.7 * Math.abs(zO))); }
-              else if (state.motionMode === 'drift') { az = Math.sin(phase * 0.7) * 140; elev = Math.sin(phase * 0.41) * 3.0; }
+              const p = phaseRef;
+              if (state.motionMode === 'orbitCW') az = ((p * 180) / Math.PI) % 360;
+              else if (state.motionMode === 'orbitCCW') az = ((-p * 180) / Math.PI) % 360;
+              else if (state.motionMode === 'pendulum') az = Math.sin(p) * 95;
+              else if (state.motionMode === 'figure8') { az = Math.sin(p) * 110; dist = Math.max(0.6, state.distance * (0.65 + 0.45 * Math.cos(p * 2))); }
+              else if (state.motionMode === 'frontBack') { const zO = Math.cos(p); az = zO >= 0 ? 0 : 180; dist = Math.max(0.5, state.distance * (0.4 + 0.7 * Math.abs(zO))); }
+              else if (state.motionMode === 'drift') { az = Math.sin(p * 0.7) * 140 + Math.cos(p * 0.31) * 40; dist = Math.max(0.5, state.distance * (0.7 + 0.35 * Math.sin(p * 0.53))); elev = Math.sin(p * 0.41) * 3.0; }
             }
+            return { az, dist, elev, gVal };
+          };
 
-            const rad = (az * Math.PI) / 180;
-            const x = Math.sin(rad) * dist;
-            const z = -Math.cos(rad) * dist;
-            if (panner.positionX) {
-              panner.positionX.setValueAtTime(x, t);
-              panner.positionY.setValueAtTime(elev, t);
-              panner.positionZ.setValueAtTime(z, t);
+          const placeAt = (t, s, immediate) => {
+            const rad = (s.az * Math.PI) / 180;
+            const x = Math.sin(rad) * s.dist;
+            const z = -Math.cos(rad) * s.dist;
+            const y = s.elev;
+            if (chain.panner.positionX) {
+              if (immediate) {
+                chain.panner.positionX.setValueAtTime(x, t);
+                chain.panner.positionY.setValueAtTime(y, t);
+                chain.panner.positionZ.setValueAtTime(z, t);
+              } else {
+                chain.panner.positionX.setTargetAtTime(x, t, tau);
+                chain.panner.positionY.setTargetAtTime(y, t, tau);
+                chain.panner.positionZ.setTargetAtTime(z, t, tau);
+              }
+            } else {
+              chain.panner.setPosition(x, y, z);
             }
-            segGain.gain.setValueAtTime(gVal, t);
+            const airFreq = state.airAbsorption
+              ? Math.max(1800, 20000 - Math.max(0, s.dist - 1.0) * 1550)
+              : 20000;
+            if (immediate) chain.airLpf.frequency.setValueAtTime(airFreq, t);
+            else chain.airLpf.frequency.setTargetAtTime(airFreq, t, 0.04);
+            if (immediate) chain.segmentGain.gain.setValueAtTime(s.gVal, t);
+            else chain.segmentGain.gain.setTargetAtTime(s.gVal, t, tau);
+          };
+
+          // Prime the first frame so the render starts already in position
+          let phase = 0;
+          placeAt(0, spatialAt(0, phase), true);
+          for (let t = stepSec; t <= outDur; t += stepSec) {
+            phase += stepSec * state.orbitSpeed * Math.PI * 2;
+            placeAt(t, spatialAt(t, phase), false);
           }
 
-          src.connect(segGain);
-          segGain.connect(eqLow);
-          eqLow.connect(eqMid);
-          eqMid.connect(eqHigh);
-          eqHigh.connect(toneLpf);
-
-          const postBus = off.createGain();
-          if (state.bypass8D) {
-            toneLpf.connect(postBus);
-          } else {
-            toneLpf.connect(panner);
-            panner.connect(postBus);
+          // Binaural beat generator, same as the live graph
+          if (state.binauralEnabled) {
+            const oscL = off.createOscillator();
+            const oscR = off.createOscillator();
+            const merger = off.createChannelMerger(2);
+            const binGain = off.createGain();
+            oscL.type = 'sine';
+            oscR.type = 'sine';
+            oscL.frequency.value = state.binauralCarrierHz;
+            oscR.frequency.value = state.binauralCarrierHz + state.binauralBeatHz;
+            binGain.gain.value = state.binauralVol;
+            oscL.connect(merger, 0, 0);
+            oscR.connect(merger, 0, 1);
+            merger.connect(binGain);
+            binGain.connect(chain.masterGain);
+            oscL.start(0);
+            oscR.start(0);
+            oscL.stop(outDur);
+            oscR.stop(outDur);
           }
 
-          if (state.reverbEnabled && state.reverbMix > 0) {
-            const conv = off.createConvolver();
-            conv.buffer = createImpulseResponse(off, state.reverbRoom, state.reverbDecay);
-            const wet = off.createGain(); wet.gain.value = state.reverbMix;
-            const dry = off.createGain(); dry.gain.value = 1 - state.reverbMix * 0.45;
-            postBus.connect(dry); dry.connect(master);
-            postBus.connect(conv); conv.connect(wet); wet.connect(master);
-          } else {
-            postBus.connect(master);
-          }
-
-          master.connect(off.destination);
           src.start(0, state.trimStart, trimDur);
 
           const rendered = await off.startRendering();
