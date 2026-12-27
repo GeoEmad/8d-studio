@@ -1,640 +1,546 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="ar" dir="rtl" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>8D Spatial Audio & Track Splitter Studio</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#070b14" />
+  <title>ستوديو 8D — اقص واعمل 8D لأي تراك</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
-    :root {
-      color-scheme: dark;
-    }
+    :root { color-scheme: dark; }
+    html, body { overflow-x: hidden; max-width: 100%; }
     body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background: #070b14;
+      font-family: 'Cairo', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      background: radial-gradient(1200px 600px at 50% -10%, #0d1a2e 0%, #070b14 55%, #05080f 100%);
+      background-attachment: fixed;
       color: #e2e8f0;
-      overflow-x: hidden;
+      -webkit-text-size-adjust: 100%;
     }
-    .font-mono-num {
-      font-family: 'JetBrains Mono', monospace;
-      font-variant-numeric: tabular-nums;
-    }
-    /* Custom sleek range sliders */
-    input[type="range"] {
-      -webkit-appearance: none;
-      appearance: none;
-      background: transparent;
-      cursor: pointer;
-    }
-    input[type="range"]::-webkit-slider-runnable-track {
-      height: 6px;
-      border-radius: 9999px;
-      background: #1e293b;
-      border: 1px solid rgba(148, 163, 184, 0.15);
-    }
-    input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      background: #38bdf8;
-      border: 2px solid #0f172a;
-      margin-top: -6px;
-      box-shadow: 0 0 10px rgba(56, 189, 248, 0.55);
-      transition: transform 0.12s ease, background 0.12s ease;
-    }
-    input[type="range"]::-webkit-slider-thumb:hover {
-      transform: scale(1.15);
-      background: #7dd3fc;
-    }
-    input[type="range"]::-moz-range-track {
-      height: 6px;
-      border-radius: 9999px;
-      background: #1e293b;
-      border: 1px solid rgba(148, 163, 184, 0.15);
-    }
-    input[type="range"]::-moz-range-thumb {
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      background: #38bdf8;
-      border: 2px solid #0f172a;
-      box-shadow: 0 0 10px rgba(56, 189, 248, 0.55);
-    }
+    .font-mono-num { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; direction: ltr; }
     .panel {
       background: linear-gradient(180deg, rgba(17, 24, 39, 0.92) 0%, rgba(11, 17, 30, 0.96) 100%);
       border: 1px solid rgba(148, 163, 184, 0.12);
       box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.65);
     }
-    .glow-cyan {
-      box-shadow: 0 0 24px -6px rgba(6, 182, 212, 0.45);
+    /* Sliders */
+    input[type="range"] {
+      -webkit-appearance: none; appearance: none; background: transparent; cursor: pointer;
+      width: 100%; height: 26px; touch-action: pan-y;
     }
-    /* Custom scrollbar */
-    ::-webkit-scrollbar {
-      width: 7px;
-      height: 7px;
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px; border-radius: 9999px; background: #1e293b;
+      border: 1px solid rgba(148, 163, 184, 0.15);
     }
-    ::-webkit-scrollbar-track {
-      background: #0b1120;
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 22px; height: 22px; border-radius: 50%;
+      background: #38bdf8; border: 2px solid #0f172a; margin-top: -9px;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.55);
     }
-    ::-webkit-scrollbar-thumb {
-      background: #334155;
-      border-radius: 9999px;
+    input[type="range"]::-moz-range-track {
+      height: 6px; border-radius: 9999px; background: #1e293b;
+      border: 1px solid rgba(148, 163, 184, 0.15);
     }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #475569;
+    input[type="range"]::-moz-range-thumb {
+      width: 22px; height: 22px; border-radius: 50%; background: #38bdf8;
+      border: 2px solid #0f172a; box-shadow: 0 0 10px rgba(56, 189, 248, 0.55);
     }
+    /* Big strength slider */
+    #intensitySlider::-webkit-slider-runnable-track { height: 12px; background: linear-gradient(90deg, #1e293b, #0e7490); }
+    #intensitySlider::-webkit-slider-thumb { width: 30px; height: 30px; margin-top: -10px; background: #22d3ee; }
+    #intensitySlider::-moz-range-thumb { width: 30px; height: 30px; background: #22d3ee; }
+
+    /* Upload dropzone */
+    #dropZone { transition: border-color .15s ease, background .15s ease, transform .1s ease; }
+    #dropZone.dragover { border-color: #22d3ee; background: rgba(34, 211, 238, 0.08); }
+
+    /* Trim timeline */
+    #timelineWrap {
+      position: relative; height: 108px; border-radius: 16px;
+      touch-action: none; user-select: none; -webkit-user-select: none;
+    }
+    #waveformCanvas { display: block; width: 100%; height: 100%; }
+    #toastContainer > div { pointer-events: none !important; }
+    .trim-handle {
+      position: absolute; top: 0; bottom: 0; width: 26px; margin-left: -13px;
+      pointer-events: none; display: flex; align-items: center; justify-content: center;
+    }
+    .trim-handle .bar {
+      width: 4px; height: 100%; border-radius: 999px; background: #f8fafc;
+      box-shadow: 0 0 12px rgba(34, 211, 238, .55);
+    }
+    .trim-handle .grip {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      width: 22px; height: 34px; border-radius: 7px; background: #f8fafc;
+      box-shadow: 0 2px 10px rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; gap: 2px;
+    }
+    .trim-handle .grip span { display: block; width: 2px; height: 14px; border-radius: 2px; background: #0f172a; opacity: .55; }
+    #trimBubble {
+      position: absolute; bottom: 6px; transform: translateX(-50%);
+      background: #0f172a; border: 1px solid rgba(34, 211, 238, .5); color: #a5f3fc;
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 2px 8px; border-radius: 8px;
+      pointer-events: none; white-space: nowrap; opacity: 0; transition: opacity .12s;
+    }
+    #trimBubble.show { opacity: 1; }
+
+    /* Advanced drawer */
+    details > summary { list-style: none; cursor: pointer; }
+    details > summary::-webkit-details-marker { display: none; }
+    details[open] #advChevron { transform: rotate(180deg); }
+    #advChevron { transition: transform .18s ease; }
+
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+      font-size: 12px; font-weight: 600; background: rgba(15, 23, 42, .9);
+      border: 1px solid rgba(148, 163, 184, .18); color: #cbd5e1;
+    }
+    .tap-btn { -webkit-tap-highlight-color: transparent; }
+    .tap-btn:active { transform: scale(.985); }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #0b1120; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
-  <!-- Toast Container -->
-  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm"></div>
+  <div id="toastContainer" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none w-[92vw] max-w-sm"></div>
 
-  <!-- Top Header -->
   <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-md">
-    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+    <div class="max-w-3xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
         <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 to-violet-600 flex items-center justify-center shadow-lg shadow-cyan-500/20 shrink-0">
           <i data-lucide="orbit" class="w-5 h-5 text-white"></i>
         </div>
         <div>
-          <h1 class="text-sm sm:text-base font-bold tracking-tight text-white leading-tight">8D Spatial Studio</h1>
-          <p class="text-[11px] text-slate-400 hidden sm:block">HRTF 3D Audio Engine &bull; L/R Track Splitter &bull; Extensions</p>
+          <h1 class="text-[15px] font-extrabold tracking-tight text-white leading-tight">ستوديو 8D</h1>
+          <p class="text-[11px] text-slate-400 leading-tight">اقص الأغنية ولفّها حوالين دماغك</p>
         </div>
       </div>
-
-      <!-- Quick Audio Load & Export Bar -->
-      <div class="flex items-center gap-2 flex-wrap">
-        <span class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-cyan-500/10 text-cyan-300 border border-cyan-500/20">
-          <i data-lucide="headphones" class="w-3.5 h-3.5"></i> Use Headphones for 8D
-        </span>
-
-        <label for="audioFileInput" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition">
-          <i data-lucide="upload" class="w-3.5 h-3.5 text-cyan-400"></i>
-          <span>Upload Audio</span>
-        </label>
-        <input id="audioFileInput" type="file" accept="audio/*" class="hidden" />
-
-        <div class="relative">
-          <select id="demoTrackSelect" aria-label="Demo Track" class="appearance-none bg-slate-800/90 hover:bg-slate-700/90 text-xs font-medium text-slate-200 border border-slate-700 rounded-lg pl-2.5 pr-7 py-1.5 focus:outline-none focus:ring-2 focus:ring-cyan-500/50 cursor-pointer">
-            <option value="synth">Demo: Ambient 8D Synth</option>
-            <option value="beat">Demo: Electronic Pulse</option>
-            <option value="pluck">Demo: Acoustic Arpeggio</option>
-          </select>
-          <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 pointer-events-none absolute right-2 top-1/2 -translate-y-1/2"></i>
-        </div>
-
-        <button id="exportWavBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-gradient-to-r from-cyan-500 to-violet-600 hover:from-cyan-400 hover:to-violet-500 text-white shadow-md shadow-cyan-500/20 transition disabled:opacity-50">
-          <i data-lucide="download" class="w-3.5 h-3.5"></i>
-          <span id="exportWavLabel">Export WAV</span>
-        </button>
-      </div>
+      <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-cyan-500/10 text-cyan-300 border border-cyan-500/20">
+        <i data-lucide="headphones" class="w-3.5 h-3.5"></i> استخدم هيدفون
+      </span>
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-3 sm:px-5 py-4 space-y-4">
-    <!-- Transport + Live Meters Bar -->
-    <section class="panel rounded-2xl p-3 sm:p-4">
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <!-- Playback Controls -->
-        <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
-          <button id="playPauseBtn" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition shadow-lg shadow-cyan-500/25 min-w-[104px]">
-            <i id="playPauseIcon" data-lucide="play" class="w-4 h-4 fill-current"></i>
-            <span id="playPauseText">Play</span>
-          </button>
+  <main class="max-w-3xl mx-auto px-4 pt-4 pb-10 space-y-3.5">
 
-          <button id="stopBtn" type="button" title="Stop & Return to Trim Start" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
-            <i data-lucide="square" class="w-4 h-4"></i>
-          </button>
+    <!-- 1) UPLOAD -->
+    <section class="panel rounded-2xl p-3.5">
+      <input id="audioFileInput" type="file" class="hidden"
+             accept=".mp3,.m4a,.aac,.wav,.ogg,.oga,.opus,.flac,.aif,.aiff,audio/mpeg,audio/mp4,audio/aac,audio/wav,audio/x-wav,audio/ogg,audio/flac" />
 
-          <button id="loopBtn" type="button" title="Toggle Loop" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/40 transition">
-            <i data-lucide="repeat" class="w-3.5 h-3.5"></i>
-            <span>Loop</span>
-          </button>
-
-          <button id="bypassBtn" type="button" title="Toggle 8D Spatial Bypass (Original Dry Audio)" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition">
-            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-            <span id="bypassLabel">8D: ON</span>
-          </button>
-
-          <div class="px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center gap-2">
-            <span id="trackNameDisplay" class="text-xs font-medium text-slate-300 max-w-[140px] sm:max-w-[200px] truncate">Ambient 8D Synth</span>
-            <span class="text-slate-600">|</span>
-            <span id="timeDisplay" class="font-mono-num text-xs text-cyan-400">00:00.0 / 00:16.0</span>
+      <div id="dropZone" class="rounded-xl border-2 border-dashed border-slate-700 bg-slate-900/40 px-4 py-5 text-center cursor-pointer tap-btn">
+        <div class="flex items-center justify-center gap-2.5">
+          <i data-lucide="upload-cloud" class="w-6 h-6 text-cyan-400 shrink-0"></i>
+          <div class="text-right">
+            <p class="text-[14px] font-bold text-white leading-tight">حمّل ملف صوت</p>
+            <p class="text-[11px] text-slate-400 leading-tight mt-0.5">دوس هنا أو اسحب الملف — MP3 · WAV · M4A · OGG</p>
           </div>
         </div>
+      </div>
 
-        <!-- Master Volume, Speed & Live Stereo L/R Ear Meters -->
-        <div class="flex flex-wrap items-center gap-4">
-          <div class="flex items-center gap-2 min-w-[130px]">
-            <i data-lucide="volume-2" class="w-4 h-4 text-slate-400 shrink-0"></i>
-            <input id="masterVolSlider" type="range" min="0" max="1.5" step="0.01" value="0.9" class="w-24" />
-            <span id="masterVolVal" class="font-mono-num text-[11px] text-slate-300 w-9">90%</span>
-          </div>
+      <div id="trackRow" class="hidden mt-3 flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-lg bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center shrink-0">
+          <i data-lucide="music-2" class="w-4.5 h-4.5 text-cyan-300"></i>
+        </div>
+        <div class="min-w-0 flex-1">
+          <div id="trackNameDisplay" class="text-[13px] font-bold text-white truncate">—</div>
+          <div class="text-[11px] text-slate-400 font-mono-num"><span id="trackDurChip">00:00.0</span></div>
+        </div>
+        <button id="changeFileBtn" type="button" class="tap-btn shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> غيّر الملف
+        </button>
+      </div>
+    </section>
 
-          <div class="flex items-center gap-2 min-w-[130px]">
-            <i data-lucide="gauge" class="w-4 h-4 text-slate-400 shrink-0"></i>
-            <input id="speedSlider" type="range" min="0.5" max="2.0" step="0.05" value="1.0" class="w-20" />
-            <span id="speedVal" class="font-mono-num text-[11px] text-slate-300 w-9">1.00x</span>
-          </div>
+    <!-- 2) TRIM -->
+    <section id="trimCard" class="panel rounded-2xl p-3.5">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <h2 class="text-[13px] font-extrabold text-white flex items-center gap-1.5">
+          <i data-lucide="scissors" class="w-4 h-4 text-violet-400"></i>
+          اقص الجزء اللي عايزه
+        </h2>
+        <div class="flex items-center gap-1.5">
+          <button id="zoomSelBtn" type="button" class="tap-btn px-2 py-1 rounded-lg text-[10.5px] font-bold bg-slate-800 text-slate-300 border border-slate-700">تكبير</button>
+          <button id="zoomAllBtn" type="button" class="tap-btn px-2 py-1 rounded-lg text-[10.5px] font-bold bg-slate-800 text-slate-300 border border-slate-700">التراك كله</button>
+        </div>
+      </div>
 
-          <!-- Real-Time Left & Right Ear VU Meters -->
-          <div class="flex items-center gap-2 bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-1.5">
-            <div class="space-y-1 w-28 sm:w-32">
-              <div class="flex items-center gap-1.5">
-                <span class="font-mono-num text-[10px] font-bold text-cyan-400 w-3">L</span>
-                <div class="flex-1 h-2 bg-slate-800 rounded-full overflow-hidden">
-                  <div id="meterLeftBar" class="h-full w-0 bg-gradient-to-r from-cyan-400 via-sky-400 to-emerald-400 rounded-full transition-[width] duration-75"></div>
-                </div>
-              </div>
-              <div class="flex items-center gap-1.5">
-                <span class="font-mono-num text-[10px] font-bold text-violet-400 w-3">R</span>
-                <div class="flex-1 h-2 bg-slate-800 rounded-full overflow-hidden">
-                  <div id="meterRightBar" class="h-full w-0 bg-gradient-to-r from-violet-400 via-fuchsia-400 to-rose-400 rounded-full transition-[width] duration-75"></div>
-                </div>
-              </div>
-            </div>
-            <canvas id="miniSpectrumCanvas" width="76" height="28" class="rounded bg-slate-950/80 border border-slate-800/80 hidden sm:block"></canvas>
+      <div id="timelineWrap">
+        <div class="absolute inset-0 rounded-2xl overflow-hidden border border-slate-700/60 bg-[#060a13]">
+          <canvas id="waveformCanvas"></canvas>
+        </div>
+        <div id="handleStart" class="trim-handle"><div class="bar"></div><div class="grip"><span></span><span></span></div></div>
+        <div id="handleEnd" class="trim-handle"><div class="bar"></div><div class="grip"><span></span><span></span></div></div>
+        <div id="trimBubble">00:00.0</div>
+      </div>
+
+      <div class="mt-2.5 flex items-center gap-1.5">
+        <span class="chip py-0.5 px-2 text-[10.5px] shrink-0"><span class="text-slate-400 font-normal">من</span> <span id="trimStartChip" class="font-mono-num text-cyan-300">00:00.0</span></span>
+        <span class="chip py-0.5 px-2 text-[10.5px] shrink-0"><span class="text-slate-400 font-normal">لـ</span> <span id="trimEndChip" class="font-mono-num text-violet-300">00:00.0</span></span>
+        <span class="chip py-0.5 px-2 text-[10.5px] shrink-0 bg-cyan-500/10 border-cyan-500/30"><span id="trimLenChip" class="font-mono-num text-cyan-200">00:00.0</span></span>
+        <button id="trimResetBtn" type="button" class="tap-btn mr-auto shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10.5px] font-bold bg-slate-800 text-slate-300 border border-slate-700">
+          <i data-lucide="rotate-ccw" class="w-3 h-3"></i> الكل
+        </button>
+      </div>
+      <p class="text-[10.5px] text-slate-500 mt-1.5 leading-relaxed">اسحب المربعين الأبيضين من الطرفين، أو اسحب المقطع نفسه من النص عشان تحرّكه. دوس على أي مكان في الموجة عشان تنقل المؤشر.</p>
+    </section>
+
+    <!-- 3) PLAY -->
+    <section class="panel rounded-2xl p-3.5">
+      <div class="flex items-center gap-3">
+        <button id="playPauseBtn" type="button" class="tap-btn shrink-0 w-14 h-14 rounded-full bg-gradient-to-br from-cyan-400 to-cyan-600 text-slate-950 flex items-center justify-center shadow-lg shadow-cyan-500/30 transition">
+          <span id="playPauseIcon" class="flex items-center justify-center"><svg id="bigPlayIcon" viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M8 5.14v13.72a1 1 0 0 0 1.53.85l10.3-6.86a1 1 0 0 0 0-1.7L9.53 4.29A1 1 0 0 0 8 5.14z"/></svg></span>
+        </button>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-baseline justify-between gap-2">
+            <span id="playPauseText" class="text-[14px] font-extrabold text-white shrink-0">شغّل</span>
+            <span id="timeDisplay" class="font-mono-num text-[11px] text-cyan-400 whitespace-nowrap">00:00.0 / 00:16.0</span>
           </div>
+          <p class="text-[10.5px] text-slate-500 leading-tight mt-1">بيشتغل على الجزء المختار بس</p>
+        </div>
+      </div>
+      <div class="mt-2.5 flex items-center gap-2">
+        <button id="loopBtn" type="button" class="tap-btn shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10.5px] font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/40">
+          <i data-lucide="repeat" class="w-3 h-3"></i> مكرر
+        </button>
+        <div class="flex items-center gap-1.5 flex-1 min-w-0">
+          <i data-lucide="volume-2" class="w-4 h-4 text-slate-400 shrink-0"></i>
+          <input id="masterVolSlider" type="range" min="0" max="1.5" step="0.01" value="0.9" class="flex-1 min-w-0" />
+          <span id="masterVolVal" class="font-mono-num text-[10px] text-slate-400 w-8 text-left">90%</span>
         </div>
       </div>
     </section>
 
-    <!-- Main Workspace Grid: Spatial Radar + Position/Orbit Controls -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-      <!-- Left: Interactive 3D/2D Spatial Radar -->
-      <section class="panel rounded-2xl p-4 lg:col-span-5 flex flex-col">
-        <div class="flex items-center justify-between mb-2">
-          <div>
-            <h2 class="text-sm font-bold text-white flex items-center gap-1.5">
-              <i data-lucide="radar" class="w-4 h-4 text-cyan-400"></i>
-              Spatial Sound Field
-            </h2>
-            <p class="text-[11px] text-slate-400">Drag the sound orb anywhere to control side &amp; distance</p>
+    <!-- 4) EFFECT -->
+    <section class="panel rounded-2xl p-3.5">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="text-[13px] font-extrabold text-white flex items-center gap-1.5">
+          <i data-lucide="waves" class="w-4 h-4 text-cyan-400"></i>
+          قوة اللفة
+        </h2>
+        <span id="intensityVal" dir="ltr" class="shrink-0 text-[11px] font-bold text-cyan-300">50% · متوسط</span>
+      </div>
+      <input id="intensitySlider" type="range" min="0" max="100" step="1" value="50" class="mt-1.5" />
+      <div class="flex justify-between text-[10px] text-slate-500 -mt-1 mb-2">
+        <span>هادي</span><span>كلاسيك</span><span>سريع</span>
+      </div>
+      <div id="presetRow" class="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
+        <button type="button" data-preset="classic8d" class="preset-btn px-2 py-2 rounded-lg text-[11px] font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 transition">كلاسيك 8D</button>
+        <button type="button" data-preset="closeAsmr" class="preset-btn px-2 py-2 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-300 border border-slate-700 transition">همس قريب</button>
+        <button type="button" data-preset="cosmicHall" class="preset-btn px-2 py-2 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-300 border border-slate-700 transition">قاعة فضاء</button>
+        <button type="button" data-preset="pingPongLR" class="preset-btn px-2 py-2 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-300 border border-slate-700 transition">يمين وشمال</button>
+        <button type="button" data-preset="clubBass" class="preset-btn px-2 py-2 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-300 border border-slate-700 transition">بيس الكلوب</button>
+      </div>
+    </section>
+
+    <!-- 5) EXPORT -->
+    <section class="panel rounded-2xl p-3.5">
+      <button id="exportWavBtn" type="button" class="tap-btn w-full inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl text-[14px] font-extrabold bg-gradient-to-r from-cyan-500 to-violet-600 hover:from-cyan-400 hover:to-violet-500 text-white shadow-lg shadow-cyan-500/25 transition disabled:opacity-50">
+        <i data-lucide="download" class="w-4.5 h-4.5"></i>
+        <span id="exportWavLabel">نزّل المقطع WAV</span>
+      </button>
+      <p class="text-[10.5px] text-slate-500 text-center mt-1.5">بيصدّر الجزء المختار بس، ومعاه الـ 8D</p>
+    </section>
+
+    <!-- 6) ADVANCED -->
+    <details id="advancedBox" class="panel rounded-2xl overflow-hidden">
+      <summary class="px-4 py-3 flex items-center justify-between gap-2">
+        <span class="flex items-center gap-2 text-[13px] font-extrabold text-slate-200">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4 text-slate-400"></i>
+          متقدم
+        </span>
+        <span class="flex items-center gap-2">
+          <span class="text-[10.5px] text-slate-500 font-medium">الرادار · الأوضاع · Reverb · EQ · Echo</span>
+          <i id="advChevron" data-lucide="chevron-down" class="w-4 h-4 text-slate-400"></i>
+        </span>
+      </summary>
+
+      <div class="px-3.5 pb-4 space-y-3.5 border-t border-slate-800/80 pt-3.5">
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="stopBtn" type="button" class="tap-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">
+            <i data-lucide="square" class="w-3.5 h-3.5"></i> وقف
+          </button>
+          <button id="bypassBtn" type="button" class="tap-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-[11px] font-bold bg-slate-800 text-slate-300 border border-slate-700">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> <span id="bypassLabel">8D: مفتوح</span>
+          </button>
+          <div class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800">
+            <i data-lucide="gauge" class="w-4 h-4 text-slate-400"></i>
+            <input id="speedSlider" type="range" min="0.5" max="2.0" step="0.05" value="1.0" class="w-20" />
+            <span id="speedVal" class="font-mono-num text-[10px] text-slate-300 w-9">1.00x</span>
           </div>
-          <span id="activeZoneBadge" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
-            8D Orbit
-          </span>
+          <select id="demoTrackSelect" aria-label="تراك تجريبي" class="bg-slate-800 text-[11px] font-semibold text-slate-200 border border-slate-700 rounded-lg px-2 py-2">
+            <option value="synth">مثال: Ambient 8D Synth</option>
+            <option value="beat">مثال: Electronic Pulse</option>
+            <option value="pluck">مثال: Acoustic Arpeggio</option>
+          </select>
         </div>
 
-        <div class="relative w-full aspect-square max-h-[360px] mx-auto my-1 rounded-xl bg-slate-950/90 border border-slate-800/90 overflow-hidden select-none touch-none">
-          <canvas id="radarCanvas" class="w-full h-full block cursor-crosshair"></canvas>
-          <div class="absolute bottom-2 left-2.5 right-2.5 flex items-center justify-between text-[11px] font-mono-num pointer-events-none">
-            <span class="bg-slate-900/85 px-2 py-0.5 rounded border border-slate-800 text-cyan-300">
-              Angle: <strong id="radarAngleReadout">0°</strong>
+        <div class="flex items-center gap-3 bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-2">
+          <div class="space-y-1 flex-1">
+            <div class="flex items-center gap-1.5">
+              <span class="font-mono-num text-[10px] font-bold text-cyan-400 w-3">L</span>
+              <div class="flex-1 h-2 bg-slate-800 rounded-full overflow-hidden"><div id="meterLeftBar" class="h-full w-0 bg-gradient-to-r from-cyan-400 to-emerald-400 rounded-full"></div></div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-mono-num text-[10px] font-bold text-violet-400 w-3">R</span>
+              <div class="flex-1 h-2 bg-slate-800 rounded-full overflow-hidden"><div id="meterRightBar" class="h-full w-0 bg-gradient-to-r from-violet-400 to-rose-400 rounded-full"></div></div>
+            </div>
+          </div>
+          <canvas id="miniSpectrumCanvas" width="76" height="28" class="rounded bg-slate-950/80 border border-slate-800/80"></canvas>
+        </div>
+
+        <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[12px] font-bold text-white flex items-center gap-1.5">
+              <i data-lucide="radar" class="w-4 h-4 text-cyan-400"></i> مكان الصوت
             </span>
-            <span class="bg-slate-900/85 px-2 py-0.5 rounded border border-slate-800 text-violet-300">
-              Dist: <strong id="radarDistReadout">2.5m</strong>
-            </span>
-            <span class="bg-slate-900/85 px-2 py-0.5 rounded border border-slate-800 text-emerald-300">
-              Elev: <strong id="radarElevReadout">0.0m</strong>
-            </span>
+            <span id="activeZoneBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">8D Orbit</span>
           </div>
-        </div>
-
-        <!-- Quick Side Snap Buttons -->
-        <div class="mt-3">
-          <div class="text-[11px] font-medium text-slate-400 mb-1.5">Instant Side Placement (Manual Lock)</div>
-          <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
-            <button type="button" data-snap-angle="-90" class="snap-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800/90 hover:bg-cyan-500/20 hover:text-cyan-300 border border-slate-700/80 transition">Hard L</button>
-            <button type="button" data-snap-angle="-45" class="snap-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800/90 hover:bg-cyan-500/20 hover:text-cyan-300 border border-slate-700/80 transition">Front L</button>
-            <button type="button" data-snap-angle="0" class="snap-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800/90 hover:bg-cyan-500/20 hover:text-cyan-300 border border-slate-700/80 transition">Center</button>
-            <button type="button" data-snap-angle="45" class="snap-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800/90 hover:bg-violet-500/20 hover:text-violet-300 border border-slate-700/80 transition">Front R</button>
-            <button type="button" data-snap-angle="90" class="snap-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800/90 hover:bg-violet-500/20 hover:text-violet-300 border border-slate-700/80 transition">Hard R</button>
-            <button type="button" data-snap-angle="180" class="snap-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800/90 hover:bg-amber-500/20 hover:text-amber-300 border border-slate-700/80 transition">Behind</button>
+          <div class="relative w-full aspect-square max-h-[320px] mx-auto rounded-xl bg-slate-950/90 border border-slate-800/90 overflow-hidden select-none touch-none">
+            <canvas id="radarCanvas" class="w-full h-full block cursor-crosshair"></canvas>
           </div>
-        </div>
-      </section>
-
-      <!-- Right: Full Spatial Controls & Motion Engine -->
-      <section class="panel rounded-2xl p-4 lg:col-span-7 flex flex-col justify-between space-y-4">
-        <!-- Top: Master Presets -->
-        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800/80">
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <span class="text-xs font-semibold text-slate-400 mr-1">Presets:</span>
-            <button type="button" data-preset="classic8d" class="preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/25 transition">Classic 8D</button>
-            <button type="button" data-preset="closeAsmr" class="preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition">Close Whisper</button>
-            <button type="button" data-preset="cosmicHall" class="preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition">Cosmic Hall</button>
-            <button type="button" data-preset="pingPongLR" class="preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition">L/R Pendulum</button>
-            <button type="button" data-preset="clubBass" class="preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition">Club Bass 8D</button>
+          <div class="mt-2 flex items-center justify-between text-[10px] font-mono-num gap-1.5">
+            <span class="chip py-0.5">زاوية: <strong id="radarAngleReadout" class="text-cyan-300">0°</strong></span>
+            <span class="chip py-0.5">مسافة: <strong id="radarDistReadout" class="text-violet-300">2.5m</strong></span>
+            <span class="chip py-0.5">ارتفاع: <strong id="radarElevReadout" class="text-emerald-300">0.0m</strong></span>
           </div>
-          <div class="flex items-center gap-1.5">
-            <button id="savePresetBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition inline-flex items-center gap-1">
-              <i data-lucide="save" class="w-3.5 h-3.5 text-emerald-400"></i> Save
-            </button>
-            <button id="loadPresetBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition inline-flex items-center gap-1">
-              <i data-lucide="folder-open" class="w-3.5 h-3.5 text-amber-400"></i> Load
-            </button>
-          </div>
-        </div>
-
-        <!-- Sliders Grid: Side, Distance, Elevation, Orbit Speed -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <!-- Side / Azimuth -->
-          <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 space-y-2">
-            <div class="flex items-center justify-between">
-              <label for="azimuthSlider" class="text-xs font-semibold text-slate-200 flex items-center gap-1.5">
-                <i data-lucide="compass" class="w-3.5 h-3.5 text-cyan-400"></i> Side / Azimuth Angle
-              </label>
-              <span id="azimuthVal" class="font-mono-num text-xs text-cyan-400 font-semibold">0° (Center)</span>
-            </div>
-            <input id="azimuthSlider" type="range" min="-180" max="180" step="1" value="0" class="w-full" />
-            <div class="flex justify-between text-[10px] text-slate-500 font-mono-num">
-              <span>-180° Back</span>
-              <span>-90° Left</span>
-              <span>0° Front</span>
-              <span>+90° Right</span>
-              <span>+180°</span>
-            </div>
-          </div>
-
-          <!-- Distance -->
-          <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 space-y-2">
-            <div class="flex items-center justify-between">
-              <label for="distanceSlider" class="text-xs font-semibold text-slate-200 flex items-center gap-1.5">
-                <i data-lucide="move-diagonal" class="w-3.5 h-3.5 text-violet-400"></i> Sound Distance
-              </label>
-              <span id="distanceVal" class="font-mono-num text-xs text-violet-400 font-semibold">2.5 m</span>
-            </div>
-            <input id="distanceSlider" type="range" min="0.2" max="12" step="0.1" value="2.5" class="w-full" />
-            <div class="flex justify-between text-[10px] text-slate-500 font-mono-num">
-              <span>0.2m Close</span>
-              <span>4m Room</span>
-              <span>12m Far</span>
-            </div>
-          </div>
-
-          <!-- Elevation -->
-          <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 space-y-2">
-            <div class="flex items-center justify-between">
-              <label for="elevationSlider" class="text-xs font-semibold text-slate-200 flex items-center gap-1.5">
-                <i data-lucide="arrow-up-down" class="w-3.5 h-3.5 text-emerald-400"></i> Vertical Height (Elevation)
-              </label>
-              <span id="elevationVal" class="font-mono-num text-xs text-emerald-400 font-semibold">0.0 m</span>
-            </div>
-            <input id="elevationSlider" type="range" min="-5" max="5" step="0.1" value="0" class="w-full" />
-            <div class="flex justify-between text-[10px] text-slate-500 font-mono-num">
-              <span>-5m Below</span>
-              <span>0m Ear Level</span>
-              <span>+5m Above</span>
-            </div>
-          </div>
-
-          <!-- 8D Rotation Speed -->
-          <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 space-y-2">
-            <div class="flex items-center justify-between">
-              <label for="orbitSpeedSlider" class="text-xs font-semibold text-slate-200 flex items-center gap-1.5">
-                <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-amber-400"></i> 8D Motion Speed
-              </label>
-              <span id="orbitSpeedVal" class="font-mono-num text-xs text-amber-400 font-semibold">0.15 Hz (6.7s)</span>
-            </div>
-            <input id="orbitSpeedSlider" type="range" min="0.02" max="1.2" step="0.01" value="0.15" class="w-full" />
-            <div class="flex justify-between text-[10px] text-slate-500 font-mono-num">
-              <span>Slow Drift</span>
-              <span>Classic 8D</span>
-              <span>Fast Spin</span>
+          <div class="mt-2.5">
+            <div class="text-[10.5px] font-semibold text-slate-400 mb-1.5">تثبيت فوري للناحية</div>
+            <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5" dir="ltr">
+              <button type="button" data-snap-angle="-90" class="snap-btn px-2 py-1.5 rounded-lg text-[10.5px] font-bold bg-slate-800/90 text-slate-200 border border-slate-700/80">شمال</button>
+              <button type="button" data-snap-angle="-45" class="snap-btn px-2 py-1.5 rounded-lg text-[10.5px] font-bold bg-slate-800/90 text-slate-200 border border-slate-700/80">شمال قدام</button>
+              <button type="button" data-snap-angle="0" class="snap-btn px-2 py-1.5 rounded-lg text-[10.5px] font-bold bg-slate-800/90 text-slate-200 border border-slate-700/80">قدام</button>
+              <button type="button" data-snap-angle="45" class="snap-btn px-2 py-1.5 rounded-lg text-[10.5px] font-bold bg-slate-800/90 text-slate-200 border border-slate-700/80">يمين قدام</button>
+              <button type="button" data-snap-angle="90" class="snap-btn px-2 py-1.5 rounded-lg text-[10.5px] font-bold bg-slate-800/90 text-slate-200 border border-slate-700/80">يمين</button>
+              <button type="button" data-snap-angle="180" class="snap-btn px-2 py-1.5 rounded-lg text-[10.5px] font-bold bg-slate-800/90 text-slate-200 border border-slate-700/80">ورا</button>
             </div>
           </div>
         </div>
 
-        <!-- 8D Motion Pattern & Physics Options -->
-        <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11.5px] font-semibold text-slate-200">الناحية / الزاوية</span>
+              <span id="azimuthVal" class="font-mono-num text-[11px] text-cyan-400 font-bold">0°</span>
+            </div>
+            <input id="azimuthSlider" type="range" min="-180" max="180" step="1" value="0" />
+          </div>
+          <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11.5px] font-semibold text-slate-200">المسافة</span>
+              <span id="distanceVal" class="font-mono-num text-[11px] text-violet-400 font-bold">2.5 m</span>
+            </div>
+            <input id="distanceSlider" type="range" min="0.2" max="12" step="0.1" value="2.5" />
+          </div>
+          <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11.5px] font-semibold text-slate-200">الارتفاع</span>
+              <span id="elevationVal" class="font-mono-num text-[11px] text-emerald-400 font-bold">0.0 m</span>
+            </div>
+            <input id="elevationSlider" type="range" min="-5" max="5" step="0.1" value="0" />
+          </div>
+          <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11.5px] font-semibold text-slate-200">سرعة اللفة</span>
+              <span id="orbitSpeedVal" class="font-mono-num text-[11px] text-amber-400 font-bold">0.15 Hz</span>
+            </div>
+            <input id="orbitSpeedSlider" type="range" min="0.02" max="1.2" step="0.01" value="0.15" />
+          </div>
+        </div>
+
+        <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="text-xs font-semibold text-slate-200 flex items-center gap-1.5">
-              <i data-lucide="waypoints" class="w-3.5 h-3.5 text-cyan-400"></i> 8D Motion Pattern
-            </span>
+            <span class="text-[11.5px] font-semibold text-slate-200">شكل الحركة</span>
             <div class="flex items-center gap-2">
-              <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
-                <input id="airAbsorptionToggle" type="checkbox" checked class="rounded border-slate-600 bg-slate-800 text-cyan-500 focus:ring-cyan-500/40" />
-                <span>Distance Air Absorption</span>
+              <label class="inline-flex items-center gap-1.5 text-[10.5px] text-slate-300">
+                <input id="airAbsorptionToggle" type="checkbox" checked class="rounded border-slate-600 bg-slate-800 text-cyan-500" />
+                <span>امتصاص الهوا</span>
               </label>
-              <select id="distanceModelSelect" aria-label="Distance Model" class="bg-slate-800 text-[11px] text-slate-200 border border-slate-700 rounded-md px-2 py-1 focus:outline-none">
-                <option value="inverse">Inverse Falloff</option>
-                <option value="linear">Linear Falloff</option>
+              <select id="distanceModelSelect" aria-label="Distance Model" class="bg-slate-800 text-[10.5px] text-slate-200 border border-slate-700 rounded-md px-2 py-1">
+                <option value="inverse">Inverse</option>
+                <option value="linear">Linear</option>
                 <option value="exponential">Exponential</option>
               </select>
             </div>
           </div>
-
-          <div id="motionModeGroup" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-1.5">
-            <button type="button" data-motion="orbitCW" class="motion-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-cyan-500 text-slate-950 transition">Orbit CW</button>
-            <button type="button" data-motion="orbitCCW" class="motion-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 transition">Orbit CCW</button>
-            <button type="button" data-motion="pendulum" class="motion-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 transition">L/R Swing</button>
-            <button type="button" data-motion="figure8" class="motion-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 transition">Figure-8</button>
-            <button type="button" data-motion="frontBack" class="motion-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 transition">Front-Back</button>
-            <button type="button" data-motion="drift" class="motion-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 transition">3D Drift</button>
-            <button type="button" data-motion="manual" class="motion-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 transition">Manual</button>
+          <div id="motionModeGroup" class="grid grid-cols-3 sm:grid-cols-4 gap-1.5">
+            <button type="button" data-motion="orbitCW" class="motion-btn px-2 py-1.5 rounded-lg text-[10.5px] font-bold bg-cyan-500 text-slate-950">دائرة يمين</button>
+            <button type="button" data-motion="orbitCCW" class="motion-btn px-2 py-1.5 rounded-lg text-[10.5px] font-bold bg-slate-800 text-slate-300 border border-slate-700">دائرة شمال</button>
+            <button type="button" data-motion="pendulum" class="motion-btn px-2 py-1.5 rounded-lg text-[10.5px] font-bold bg-slate-800 text-slate-300 border border-slate-700">بندول</button>
+            <button type="button" data-motion="figure8" class="motion-btn px-2 py-1.5 rounded-lg text-[10.5px] font-bold bg-slate-800 text-slate-300 border border-slate-700">رقم 8</button>
+            <button type="button" data-motion="frontBack" class="motion-btn px-2 py-1.5 rounded-lg text-[10.5px] font-bold bg-slate-800 text-slate-300 border border-slate-700">قدام وورا</button>
+            <button type="button" data-motion="drift" class="motion-btn px-2 py-1.5 rounded-lg text-[10.5px] font-bold bg-slate-800 text-slate-300 border border-slate-700">عومان</button>
+            <button type="button" data-motion="manual" class="motion-btn px-2 py-1.5 rounded-lg text-[10.5px] font-bold bg-slate-800 text-slate-300 border border-slate-700">يدوي</button>
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap pt-1">
+            <button id="savePresetBtn" type="button" class="px-2.5 py-1 rounded-lg text-[10.5px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 inline-flex items-center gap-1">
+              <i data-lucide="save" class="w-3.5 h-3.5 text-emerald-400"></i> احفظ الإعداد
+            </button>
+            <button id="loadPresetBtn" type="button" class="px-2.5 py-1 rounded-lg text-[10.5px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 inline-flex items-center gap-1">
+              <i data-lucide="folder-open" class="w-3.5 h-3.5 text-amber-400"></i> ارجع للإعداد
+            </button>
           </div>
         </div>
-      </section>
-    </div>
 
-    <!-- Track Trimmer & Left/Right Segment Splitter -->
-    <section class="panel rounded-2xl p-4 space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 class="text-sm font-bold text-white flex items-center gap-1.5">
-            <i data-lucide="scissors" class="w-4 h-4 text-violet-400"></i>
-            Track Trimmer &amp; Left / Right Ear Splitter
-          </h2>
-          <p class="text-[11px] text-slate-400">Trim the soundtrack and split parts to play on the Left ear, Right ear, Center, 8D Orbit, or custom 3D spots.</p>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-1.5">
-          <button id="splitAtPlayheadBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-violet-600 hover:bg-violet-500 text-white transition shadow-sm">
-            <i data-lucide="split" class="w-3.5 h-3.5"></i> Split at Playhead
-          </button>
-          <button id="autoAlternateLRBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 transition">
-            <i data-lucide="arrow-left-right" class="w-3.5 h-3.5"></i> Alternate L / R (4s)
-          </button>
-          <button id="halfLRBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-violet-300 border border-slate-700 transition">
-            <i data-lucide="columns-2" class="w-3.5 h-3.5"></i> 50% Left / 50% Right
-          </button>
-          <button id="resetSegmentsBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
-            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset Full 8D
-          </button>
-        </div>
-      </div>
-
-      <!-- Waveform Canvas -->
-      <div class="relative w-full h-32 sm:h-36 rounded-xl bg-slate-950 border border-slate-800 overflow-hidden select-none">
-        <canvas id="waveformCanvas" class="w-full h-full block cursor-pointer"></canvas>
-        <div class="absolute top-1.5 left-2.5 flex items-center gap-2 pointer-events-none text-[10px] font-medium">
-          <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">L = Left Ear</span>
-          <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-violet-500/20 text-violet-300 border border-violet-500/30">R = Right Ear</span>
-          <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">8D = Spatial Orbit</span>
-          <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">C = Center / Custom</span>
-        </div>
-      </div>
-
-      <!-- Global Trim & Crossfade Controls -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 bg-slate-900/70 border border-slate-800/80 rounded-xl p-3">
-        <div class="space-y-1">
-          <div class="flex justify-between text-xs">
-            <span class="text-slate-300 font-medium">Trim Start</span>
-            <span id="trimStartVal" class="font-mono-num text-cyan-400">0.0s</span>
-          </div>
-          <input id="trimStartSlider" type="range" min="0" max="16" step="0.1" value="0" class="w-full" />
-        </div>
-        <div class="space-y-1">
-          <div class="flex justify-between text-xs">
-            <span class="text-slate-300 font-medium">Trim End</span>
-            <span id="trimEndVal" class="font-mono-num text-violet-400">16.0s</span>
-          </div>
-          <input id="trimEndSlider" type="range" min="0" max="16" step="0.1" value="16" class="w-full" />
-        </div>
-        <div class="space-y-1">
-          <div class="flex justify-between text-xs">
-            <span class="text-slate-300 font-medium">Segment Transition Glide</span>
-            <span id="glideVal" class="font-mono-num text-emerald-400">80 ms</span>
-          </div>
-          <input id="glideSlider" type="range" min="10" max="500" step="10" value="80" class="w-full" />
-        </div>
-      </div>
-
-      <!-- Segments List -->
-      <div class="space-y-2">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold text-slate-300">Soundtrack Segments (<span id="segmentCount">1</span>)</span>
-          <button id="addSegmentBtn" type="button" class="text-xs font-semibold text-cyan-400 hover:text-cyan-300 inline-flex items-center gap-1 transition">
-            <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Add Custom Part
-          </button>
-        </div>
-        <div id="segmentsList" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5"></div>
-      </div>
-    </section>
-
-    <!-- Modular Studio Extensions Rack -->
-    <section class="panel rounded-2xl p-4 space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
-        <div>
-          <h2 class="text-sm font-bold text-white flex items-center gap-1.5">
-            <i data-lucide="puzzle" class="w-4 h-4 text-emerald-400"></i>
-            Studio Extensions &amp; FX Rack
-          </h2>
-          <p class="text-[11px] text-slate-400">Enable and customize reverb, EQ, ping-pong echo, stereo widener, binaural beats, and tone filters.</p>
-        </div>
-        <!-- Extension Tabs -->
-        <div id="extTabs" class="flex flex-wrap gap-1.5">
-          <button type="button" data-ext-tab="reverb" class="ext-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 transition">3D Reverb</button>
-          <button type="button" data-ext-tab="eq" class="ext-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition">3-Band EQ</button>
-          <button type="button" data-ext-tab="delay" class="ext-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition">Ping-Pong Echo</button>
-          <button type="button" data-ext-tab="widener" class="ext-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition">Haas Widener &amp; Filter</button>
-          <button type="button" data-ext-tab="binaural" class="ext-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition">Binaural Beats</button>
-        </div>
-      </div>
-
-      <!-- Tab 1: 3D Reverb -->
-      <div id="ext-panel-reverb" class="ext-panel grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
-        <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 space-y-2">
+        <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 space-y-3">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-white">Room Space Reverb</span>
-            <label class="inline-flex items-center gap-1.5 text-xs cursor-pointer">
-              <input id="reverbToggle" type="checkbox" checked class="rounded border-slate-600 bg-slate-800 text-cyan-500" />
-              <span class="text-cyan-400 font-medium">Active</span>
-            </label>
+            <span class="text-[11.5px] font-semibold text-slate-200">تقسيم التراك على الودان (<span id="segmentCount">1</span>)</span>
+            <button id="addSegmentBtn" type="button" class="text-[10.5px] font-bold text-cyan-400 inline-flex items-center gap-1">
+              <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> زوّد جزء
+            </button>
           </div>
-          <select id="reverbRoomSelect" class="w-full bg-slate-800 text-xs text-slate-200 border border-slate-700 rounded-lg px-2.5 py-2 focus:outline-none">
-            <option value="concert">Concert Hall (Classic 8D)</option>
-            <option value="studio">Warm Studio Booth</option>
-            <option value="cathedral">Grand Cathedral</option>
-            <option value="cosmic">Cosmic Cavern</option>
-            <option value="small">Intimate Room</option>
-          </select>
-        </div>
-
-        <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 space-y-2">
-          <div class="flex justify-between text-xs">
-            <span class="text-slate-300 font-medium">Reverb Wet Mix</span>
-            <span id="reverbMixVal" class="font-mono-num text-cyan-400">32%</span>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+            <button id="splitAtPlayheadBtn" type="button" class="inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg text-[10.5px] font-bold bg-violet-600 text-white">
+              <i data-lucide="split" class="w-3.5 h-3.5"></i> اقص عند المؤشر
+            </button>
+            <button id="autoAlternateLRBtn" type="button" class="inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg text-[10.5px] font-bold bg-slate-800 text-cyan-300 border border-slate-700">
+              <i data-lucide="arrow-left-right" class="w-3.5 h-3.5"></i> يمين/شمال 4ث
+            </button>
+            <button id="halfLRBtn" type="button" class="inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg text-[10.5px] font-bold bg-slate-800 text-violet-300 border border-slate-700">
+              <i data-lucide="columns-2" class="w-3.5 h-3.5"></i> نص/نص
+            </button>
+            <button id="resetSegmentsBtn" type="button" class="inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg text-[10.5px] font-bold bg-slate-800 text-slate-300 border border-slate-700">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> رجّع 8D
+            </button>
           </div>
-          <input id="reverbMixSlider" type="range" min="0" max="1" step="0.01" value="0.32" class="w-full" />
-        </div>
-
-        <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 space-y-2">
-          <div class="flex justify-between text-xs">
-            <span class="text-slate-300 font-medium">Decay Tail</span>
-            <span id="reverbDecayVal" class="font-mono-num text-violet-400">2.6 s</span>
-          </div>
-          <input id="reverbDecaySlider" type="range" min="0.4" max="6.0" step="0.2" value="2.6" class="w-full" />
-        </div>
-      </div>
-
-      <!-- Tab 2: 3-Band EQ -->
-      <div id="ext-panel-eq" class="ext-panel hidden space-y-3">
-        <div class="flex flex-wrap items-center gap-1.5">
-          <span class="text-xs text-slate-400 mr-1">EQ Curves:</span>
-          <button type="button" data-eq="flat" class="eq-preset-btn px-2.5 py-1 rounded-md text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">Flat</button>
-          <button type="button" data-eq="bass" class="eq-preset-btn px-2.5 py-1 rounded-md text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">Deep Bass</button>
-          <button type="button" data-eq="vocal" class="eq-preset-btn px-2.5 py-1 rounded-md text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">Vocal Clarity</button>
-          <button type="button" data-eq="lofi" class="eq-preset-btn px-2.5 py-1 rounded-md text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">Warm Lo-Fi</button>
-          <button type="button" data-eq="bright" class="eq-preset-btn px-2.5 py-1 rounded-md text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">Airy Sparkle</button>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 space-y-2">
-            <div class="flex justify-between text-xs">
-              <span class="text-slate-300 font-medium">Bass (120 Hz)</span>
-              <span id="eqBassVal" class="font-mono-num text-cyan-400">0 dB</span>
+          <div id="segmentsList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="space-y-1">
+              <div class="flex justify-between text-[10.5px]"><span class="text-slate-300">بداية القص</span><span id="trimStartVal" class="font-mono-num text-cyan-400">0.0s</span></div>
+              <input id="trimStartSlider" type="range" min="0" max="16" step="0.1" value="0" />
             </div>
-            <input id="eqBassSlider" type="range" min="-12" max="12" step="0.5" value="0" class="w-full" />
-          </div>
-          <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 space-y-2">
-            <div class="flex justify-between text-xs">
-              <span class="text-slate-300 font-medium">Mid (1 kHz)</span>
-              <span id="eqMidVal" class="font-mono-num text-emerald-400">0 dB</span>
+            <div class="space-y-1">
+              <div class="flex justify-between text-[10.5px]"><span class="text-slate-300">نهاية القص</span><span id="trimEndVal" class="font-mono-num text-violet-400">16.0s</span></div>
+              <input id="trimEndSlider" type="range" min="0" max="16" step="0.1" value="16" />
             </div>
-            <input id="eqMidSlider" type="range" min="-12" max="12" step="0.5" value="0" class="w-full" />
-          </div>
-          <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 space-y-2">
-            <div class="flex justify-between text-xs">
-              <span class="text-slate-300 font-medium">Treble (6 kHz)</span>
-              <span id="eqTrebleVal" class="font-mono-num text-violet-400">0 dB</span>
+            <div class="space-y-1">
+              <div class="flex justify-between text-[10.5px]"><span class="text-slate-300">نعومة الانتقال</span><span id="glideVal" class="font-mono-num text-emerald-400">80 ms</span></div>
+              <input id="glideSlider" type="range" min="10" max="500" step="10" value="80" />
             </div>
-            <input id="eqTrebleSlider" type="range" min="-12" max="12" step="0.5" value="0" class="w-full" />
           </div>
         </div>
-      </div>
 
-      <!-- Tab 3: Ping-Pong Echo -->
-      <div id="ext-panel-delay" class="ext-panel hidden grid grid-cols-1 sm:grid-cols-4 gap-4 items-center">
-        <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 flex items-center justify-between">
-          <div>
-            <div class="text-xs font-semibold text-white">Ping-Pong Echo</div>
-            <div class="text-[11px] text-slate-400">Bounces L &harr; R</div>
+        <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 space-y-3">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" data-ext-tab="reverb" class="ext-tab px-2.5 py-1.5 rounded-lg text-[10.5px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">Reverb</button>
+            <button type="button" data-ext-tab="eq" class="ext-tab px-2.5 py-1.5 rounded-lg text-[10.5px] font-bold bg-slate-800 text-slate-300 border border-slate-700">EQ</button>
+            <button type="button" data-ext-tab="delay" class="ext-tab px-2.5 py-1.5 rounded-lg text-[10.5px] font-bold bg-slate-800 text-slate-300 border border-slate-700">Echo</button>
+            <button type="button" data-ext-tab="widener" class="ext-tab px-2.5 py-1.5 rounded-lg text-[10.5px] font-bold bg-slate-800 text-slate-300 border border-slate-700">Widener</button>
+            <button type="button" data-ext-tab="binaural" class="ext-tab px-2.5 py-1.5 rounded-lg text-[10.5px] font-bold bg-slate-800 text-slate-300 border border-slate-700">Binaural</button>
           </div>
-          <input id="delayToggle" type="checkbox" class="w-4 h-4 rounded border-slate-600 bg-slate-800 text-cyan-500 cursor-pointer" />
-        </div>
-        <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 space-y-2">
-          <div class="flex justify-between text-xs">
-            <span class="text-slate-300 font-medium">Echo Time</span>
-            <span id="delayTimeVal" class="font-mono-num text-cyan-400">280 ms</span>
-          </div>
-          <input id="delayTimeSlider" type="range" min="0.06" max="0.8" step="0.02" value="0.28" class="w-full" />
-        </div>
-        <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 space-y-2">
-          <div class="flex justify-between text-xs">
-            <span class="text-slate-300 font-medium">Feedback</span>
-            <span id="delayFeedbackVal" class="font-mono-num text-violet-400">40%</span>
-          </div>
-          <input id="delayFeedbackSlider" type="range" min="0" max="0.85" step="0.01" value="0.4" class="w-full" />
-        </div>
-        <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 space-y-2">
-          <div class="flex justify-between text-xs">
-            <span class="text-slate-300 font-medium">Echo Mix</span>
-            <span id="delayMixVal" class="font-mono-num text-emerald-400">30%</span>
-          </div>
-          <input id="delayMixSlider" type="range" min="0" max="1" step="0.01" value="0.3" class="w-full" />
-        </div>
-      </div>
 
-      <!-- Tab 4: Haas Stereo Widener & Tone Filter -->
-      <div id="ext-panel-widener" class="ext-panel hidden grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 space-y-2">
-          <div class="flex justify-between text-xs">
-            <span class="text-slate-300 font-medium">Haas Stereo Width (R Delay)</span>
-            <span id="haasVal" class="font-mono-num text-cyan-400">0 ms</span>
+          <div id="ext-panel-reverb" class="ext-panel grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-semibold text-white">Reverb</span>
+                <input id="reverbToggle" type="checkbox" checked class="rounded border-slate-600 bg-slate-800 text-cyan-500" />
+              </div>
+              <select id="reverbRoomSelect" class="w-full bg-slate-800 text-[10.5px] text-slate-200 border border-slate-700 rounded-lg px-2 py-1.5">
+                <option value="concert">قاعة حفلات</option>
+                <option value="studio">استوديو دافي</option>
+                <option value="cathedral">كاتدرائية</option>
+                <option value="cosmic">كهف كوني</option>
+                <option value="small">أوضة صغيرة</option>
+              </select>
+            </div>
+            <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 space-y-1.5">
+              <div class="flex justify-between text-[10.5px]"><span class="text-slate-300">نسبة الـ Reverb</span><span id="reverbMixVal" class="font-mono-num text-cyan-400">32%</span></div>
+              <input id="reverbMixSlider" type="range" min="0" max="1" step="0.01" value="0.32" />
+            </div>
+            <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 space-y-1.5">
+              <div class="flex justify-between text-[10.5px]"><span class="text-slate-300">طول الصدى</span><span id="reverbDecayVal" class="font-mono-num text-violet-400">2.6 s</span></div>
+              <input id="reverbDecaySlider" type="range" min="0.4" max="6.0" step="0.2" value="2.6" />
+            </div>
           </div>
-          <input id="haasSlider" type="range" min="0" max="25" step="1" value="0" class="w-full" />
-          <p class="text-[10px] text-slate-500">Adds micro-delay to widen perceived stereo field</p>
-        </div>
-        <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 space-y-2">
-          <div class="flex justify-between text-xs">
-            <span class="text-slate-300 font-medium">Tone Low-Pass Filter</span>
-            <span id="toneLpfVal" class="font-mono-num text-violet-400">20.0 kHz</span>
-          </div>
-          <input id="toneLpfSlider" type="range" min="400" max="20000" step="100" value="20000" class="w-full" />
-          <p class="text-[10px] text-slate-500">Lower for underwater / muffled outside-room effect</p>
-        </div>
-        <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 space-y-2">
-          <div class="flex justify-between text-xs">
-            <span class="text-slate-300 font-medium">Warmth / Saturation</span>
-            <span id="driveVal" class="font-mono-num text-amber-400">0%</span>
-          </div>
-          <input id="driveSlider" type="range" min="0" max="100" step="1" value="0" class="w-full" />
-          <p class="text-[10px] text-slate-500">Analog tape-style harmonic warmth</p>
-        </div>
-      </div>
 
-      <!-- Tab 5: Binaural Beats Extension -->
-      <div id="ext-panel-binaural" class="ext-panel hidden grid grid-cols-1 sm:grid-cols-4 gap-4 items-center">
-        <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 flex items-center justify-between">
-          <div>
-            <div class="text-xs font-semibold text-white">Binaural Layer</div>
-            <div class="text-[11px] text-slate-400">Pure L/R tone diff</div>
+          <div id="ext-panel-eq" class="ext-panel hidden space-y-2.5">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" data-eq="flat" class="eq-preset-btn px-2 py-1 rounded-md text-[10.5px] bg-slate-800 text-slate-200 border border-slate-700">عادي</button>
+              <button type="button" data-eq="bass" class="eq-preset-btn px-2 py-1 rounded-md text-[10.5px] bg-slate-800 text-slate-200 border border-slate-700">بيس تقيل</button>
+              <button type="button" data-eq="vocal" class="eq-preset-btn px-2 py-1 rounded-md text-[10.5px] bg-slate-800 text-slate-200 border border-slate-700">وضوح الصوت</button>
+              <button type="button" data-eq="lofi" class="eq-preset-btn px-2 py-1 rounded-md text-[10.5px] bg-slate-800 text-slate-200 border border-slate-700">لو-فاي</button>
+              <button type="button" data-eq="bright" class="eq-preset-btn px-2 py-1 rounded-md text-[10.5px] bg-slate-800 text-slate-200 border border-slate-700">لمعة</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 space-y-1.5">
+                <div class="flex justify-between text-[10.5px]"><span class="text-slate-300">Bass 120Hz</span><span id="eqBassVal" class="font-mono-num text-cyan-400">0 dB</span></div>
+                <input id="eqBassSlider" type="range" min="-12" max="12" step="0.5" value="0" />
+              </div>
+              <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 space-y-1.5">
+                <div class="flex justify-between text-[10.5px]"><span class="text-slate-300">Mid 1kHz</span><span id="eqMidVal" class="font-mono-num text-emerald-400">0 dB</span></div>
+                <input id="eqMidSlider" type="range" min="-12" max="12" step="0.5" value="0" />
+              </div>
+              <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 space-y-1.5">
+                <div class="flex justify-between text-[10.5px]"><span class="text-slate-300">Treble 6kHz</span><span id="eqTrebleVal" class="font-mono-num text-violet-400">0 dB</span></div>
+                <input id="eqTrebleSlider" type="range" min="-12" max="12" step="0.5" value="0" />
+              </div>
+            </div>
           </div>
-          <input id="binauralToggle" type="checkbox" class="w-4 h-4 rounded border-slate-600 bg-slate-800 text-cyan-500 cursor-pointer" />
-        </div>
-        <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 space-y-2">
-          <span class="text-xs text-slate-300 font-medium block">Brainwave Preset</span>
-          <select id="binauralPresetSelect" class="w-full bg-slate-800 text-xs text-slate-200 border border-slate-700 rounded-lg px-2 py-1.5">
-            <option value="10">Alpha 10 Hz (Relax)</option>
-            <option value="6">Theta 6 Hz (Deep Flow)</option>
-            <option value="18">Beta 18 Hz (Focus)</option>
-            <option value="40">Gamma 40 Hz (Alert)</option>
-            <option value="3">Delta 3 Hz (Sleep)</option>
-          </select>
-        </div>
-        <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 space-y-2">
-          <div class="flex justify-between text-xs">
-            <span class="text-slate-300 font-medium">Carrier Pitch</span>
-            <span id="binauralCarrierVal" class="font-mono-num text-cyan-400">200 Hz</span>
+
+          <div id="ext-panel-delay" class="ext-panel hidden grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 flex items-center justify-between">
+              <span class="text-[11px] font-semibold text-white">Echo</span>
+              <input id="delayToggle" type="checkbox" class="w-4 h-4 rounded border-slate-600 bg-slate-800 text-cyan-500" />
+            </div>
+            <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 space-y-1.5">
+              <div class="flex justify-between text-[10.5px]"><span class="text-slate-300">وقت الإيكو</span><span id="delayTimeVal" class="font-mono-num text-cyan-400">280 ms</span></div>
+              <input id="delayTimeSlider" type="range" min="0.06" max="0.8" step="0.02" value="0.28" />
+            </div>
+            <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 space-y-1.5">
+              <div class="flex justify-between text-[10.5px]"><span class="text-slate-300">التكرار</span><span id="delayFeedbackVal" class="font-mono-num text-violet-400">40%</span></div>
+              <input id="delayFeedbackSlider" type="range" min="0" max="0.85" step="0.01" value="0.4" />
+            </div>
+            <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 space-y-1.5">
+              <div class="flex justify-between text-[10.5px]"><span class="text-slate-300">النسبة</span><span id="delayMixVal" class="font-mono-num text-emerald-400">30%</span></div>
+              <input id="delayMixSlider" type="range" min="0" max="1" step="0.01" value="0.3" />
+            </div>
           </div>
-          <input id="binauralCarrierSlider" type="range" min="100" max="440" step="5" value="200" class="w-full" />
-        </div>
-        <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 space-y-2">
-          <div class="flex justify-between text-xs">
-            <span class="text-slate-300 font-medium">Binaural Volume</span>
-            <span id="binauralVolVal" class="font-mono-num text-emerald-400">12%</span>
+
+          <div id="ext-panel-widener" class="ext-panel hidden grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 space-y-1.5">
+              <div class="flex justify-between text-[10.5px]"><span class="text-slate-300">Haas عرض ستيريو</span><span id="haasVal" class="font-mono-num text-cyan-400">0 ms</span></div>
+              <input id="haasSlider" type="range" min="0" max="25" step="1" value="0" />
+            </div>
+            <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 space-y-1.5">
+              <div class="flex justify-between text-[10.5px]"><span class="text-slate-300">فلتر Low-Pass</span><span id="toneLpfVal" class="font-mono-num text-violet-400">20.0 kHz</span></div>
+              <input id="toneLpfSlider" type="range" min="400" max="20000" step="100" value="20000" />
+            </div>
+            <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 space-y-1.5">
+              <div class="flex justify-between text-[10.5px]"><span class="text-slate-300">دفء / Satur.</span><span id="driveVal" class="font-mono-num text-amber-400">0%</span></div>
+              <input id="driveSlider" type="range" min="0" max="100" step="1" value="0" />
+            </div>
           </div>
-          <input id="binauralVolSlider" type="range" min="0" max="0.4" step="0.01" value="0.12" class="w-full" />
+
+          <div id="ext-panel-binaural" class="ext-panel hidden grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 flex items-center justify-between">
+              <span class="text-[11px] font-semibold text-white">Binaural</span>
+              <input id="binauralToggle" type="checkbox" class="w-4 h-4 rounded border-slate-600 bg-slate-800 text-cyan-500" />
+            </div>
+            <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 space-y-1.5">
+              <select id="binauralPresetSelect" class="w-full bg-slate-800 text-[10.5px] text-slate-200 border border-slate-700 rounded-lg px-2 py-1.5">
+                <option value="10">Alpha 10Hz</option>
+                <option value="6">Theta 6Hz</option>
+                <option value="18">Beta 18Hz</option>
+                <option value="40">Gamma 40Hz</option>
+                <option value="3">Delta 3Hz</option>
+              </select>
+            </div>
+            <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 space-y-1.5">
+              <div class="flex justify-between text-[10.5px]"><span class="text-slate-300">Carrier</span><span id="binauralCarrierVal" class="font-mono-num text-cyan-400">200 Hz</span></div>
+              <input id="binauralCarrierSlider" type="range" min="100" max="440" step="5" value="200" />
+            </div>
+            <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 space-y-1.5">
+              <div class="flex justify-between text-[10.5px]"><span class="text-slate-300">الصوت</span><span id="binauralVolVal" class="font-mono-num text-emerald-400">12%</span></div>
+              <input id="binauralVolSlider" type="range" min="0" max="0.4" step="0.01" value="0.12" />
+            </div>
+          </div>
         </div>
       </div>
-    </section>
+    </details>
   </main>
 
   <script>
@@ -1266,6 +1172,7 @@
       }
 
       async function loadDemoTrack(type) {
+        ui.isDemo = true;
         stopPlayback();
         const names = {
           synth: 'Ambient 8D Synth',
@@ -1308,6 +1215,7 @@
         renderSegmentsUI();
         drawWaveform();
         updateTimeDisplay();
+        uiOnTrackLoaded();
       }
 
       // =========================================================================
@@ -1387,11 +1295,7 @@
         drawWaveform();
       }
 
-      function updatePlayButtonUI() {
-        el.playPauseText.textContent = state.isPlaying ? 'Pause' : 'Play';
-        el.playPauseIcon.setAttribute('data-lucide', state.isPlaying ? 'pause' : 'play');
-        lucide.createIcons({ icons: lucide.icons, nameAttr: 'data-lucide' });
-      }
+      function updatePlayButtonUI() { uiSyncPlayUI(); }
 
       function updateTimeDisplay() {
         el.timeDisplay.textContent = `${formatTime(state.playhead)} / ${formatTime(state.duration)}`;
@@ -1538,7 +1442,7 @@
 
         const cx = w / 2;
         const cy = h / 2;
-        const maxR = Math.min(w, h) * 0.42;
+        const maxR = Math.min(w, h) * 0.40;
 
         // Subtle radial background glow
         const bgGrad = ctx.createRadialGradient(cx, cy, 4, cx, cy, maxR * 1.15);
@@ -1574,12 +1478,16 @@
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillStyle = '#94a3b8';
-        ctx.fillText('FRONT', cx, cy - maxR - 14 * dpr);
-        ctx.fillText('BACK', cx, cy + maxR + 14 * dpr);
+        ctx.textAlign = 'center';
+        ctx.fillText('FRONT', cx, Math.max(10 * dpr, cy - maxR - 14 * dpr));
+        ctx.fillText('BACK', cx, Math.min(h - 10 * dpr, cy + maxR + 14 * dpr));
         ctx.fillStyle = '#38bdf8';
-        ctx.fillText('LEFT', cx - maxR - 18 * dpr, cy);
+        ctx.textAlign = 'left';
+        ctx.fillText('LEFT', 5 * dpr, cy);
         ctx.fillStyle = '#a78bfa';
-        ctx.fillText('RIGHT', cx + maxR + 20 * dpr, cy);
+        ctx.textAlign = 'right';
+        ctx.fillText('RIGHT', w - 5 * dpr, cy);
+        ctx.textAlign = 'center';
 
         // Listener Head at Center
         ctx.fillStyle = '#1e293b';
@@ -1711,105 +1619,7 @@
         custom: { fill: 'rgba(244, 63, 94, 0.20)', border: '#f43f5e', badge: 'bg-rose-500/20 text-rose-300 border-rose-500/40', label: 'CUSTOM' },
       };
 
-      function drawWaveform() {
-        const { w, h, dpr } = resizeCanvasToDisplaySize(el.waveformCanvas);
-        const ctx = el.waveformCanvas.getContext('2d');
-        ctx.clearRect(0, 0, w, h);
-
-        const dur = Math.max(0.1, state.duration);
-
-        // Draw segment colored zones
-        state.segments.forEach((seg) => {
-          const x1 = (seg.start / dur) * w;
-          const x2 = (seg.end / dur) * w;
-          const c = modeColors[seg.mode] || modeColors['8d'];
-          ctx.fillStyle = seg.muted ? 'rgba(51, 65, 85, 0.25)' : c.fill;
-          ctx.fillRect(x1, 0, Math.max(2, x2 - x1), h);
-
-          // Segment divider & label
-          ctx.strokeStyle = c.border;
-          ctx.lineWidth = 1.5 * dpr;
-          ctx.beginPath();
-          ctx.moveTo(x1, 0);
-          ctx.lineTo(x1, h);
-          ctx.stroke();
-
-          if (x2 - x1 > 34 * dpr) {
-            ctx.fillStyle = c.border;
-            ctx.font = `700 ${10 * dpr}px JetBrains Mono, monospace`;
-            ctx.fillText(seg.muted ? 'MUTED' : c.label, x1 + 6 * dpr, h - 8 * dpr);
-          }
-        });
-
-        // Draw actual audio waveform peaks
-        if (state.audioBuffer) {
-          const chData = state.audioBuffer.getChannelData(0);
-          const step = Math.max(1, Math.floor(chData.length / (w / dpr)));
-          const midY = h / 2;
-          ctx.fillStyle = 'rgba(226, 232, 240, 0.65)';
-          const barCount = Math.floor(w / (2 * dpr));
-          for (let i = 0; i < barCount; i++) {
-            const idx = Math.floor((i / barCount) * chData.length);
-            let peak = 0;
-            for (let j = 0; j < step && idx + j < chData.length; j += Math.max(1, Math.floor(step / 12))) {
-              const v = Math.abs(chData[idx + j]);
-              if (v > peak) peak = v;
-            }
-            const barH = Math.max(2 * dpr, peak * (h * 0.72));
-            ctx.fillRect(i * 2 * dpr, midY - barH / 2, 1.3 * dpr, barH);
-          }
-        }
-
-        // Dim trimmed-out regions
-        const trimX1 = (state.trimStart / dur) * w;
-        const trimX2 = (state.trimEnd / dur) * w;
-        ctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
-        ctx.fillRect(0, 0, trimX1, h);
-        ctx.fillRect(trimX2, 0, w - trimX2, h);
-
-        // Trim boundary markers
-        ctx.strokeStyle = '#f8fafc';
-        ctx.lineWidth = 2 * dpr;
-        ctx.beginPath();
-        ctx.moveTo(trimX1, 0);
-        ctx.lineTo(trimX1, h);
-        ctx.moveTo(trimX2, 0);
-        ctx.lineTo(trimX2, h);
-        ctx.stroke();
-
-        // Playhead
-        const px = (state.playhead / dur) * w;
-        ctx.strokeStyle = '#38bdf8';
-        ctx.lineWidth = 2.5 * dpr;
-        ctx.beginPath();
-        ctx.moveTo(px, 0);
-        ctx.lineTo(px, h);
-        ctx.stroke();
-
-        // Playhead triangle handle
-        ctx.fillStyle = '#38bdf8';
-        ctx.beginPath();
-        ctx.moveTo(px, 10 * dpr);
-        ctx.lineTo(px - 6 * dpr, 0);
-        ctx.lineTo(px + 6 * dpr, 0);
-        ctx.closePath();
-        ctx.fill();
-      }
-
-      el.waveformCanvas.addEventListener('click', (e) => {
-        const rect = el.waveformCanvas.getBoundingClientRect();
-        const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
-        const targetSec = ratio * state.duration;
-        state.playhead = Math.min(state.trimEnd, Math.max(state.trimStart, targetSec));
-        if (state.isPlaying) {
-          startPlayback(state.playhead);
-        } else {
-          computeSpatialAtTime(state.playhead, 0);
-          updateTimeDisplay();
-          drawWaveform();
-          drawRadar(0);
-        }
-      });
+      function drawWaveform() { uiDrawTimeline(); }
 
       function renderSegmentsUI() {
         state.segments.sort((a, b) => a.start - b.start);
@@ -2060,7 +1870,7 @@
       el.exportWavBtn.addEventListener('click', async () => {
         if (!state.audioBuffer) return;
         el.exportWavBtn.disabled = true;
-        el.exportWavLabel.textContent = 'Rendering...';
+        el.exportWavLabel.textContent = 'بيسجّل...';
         try {
           const trimDur = Math.max(0.2, state.trimEnd - state.trimStart);
           const outDur = trimDur / state.playbackRate;
@@ -2161,12 +1971,12 @@
           a.click();
           a.remove();
           setTimeout(() => URL.revokeObjectURL(url), 4000);
-          showToast('8D WAV exported successfully!', 'success');
+          showToast('تم تنزيل الـ WAV — الجزء المختار بس', 'success');
         } catch (err) {
-          showToast('Export failed: ' + err.message, 'error');
+          showToast('فشل التصدير: ' + err.message, 'error');
         } finally {
           el.exportWavBtn.disabled = false;
-          el.exportWavLabel.textContent = 'Export WAV';
+          el.exportWavLabel.textContent = 'نزّل المقطع WAV';
         }
       });
 
@@ -2262,28 +2072,17 @@
 
       el.bypassBtn.addEventListener('click', () => {
         state.bypass8D = !state.bypass8D;
-        el.bypassLabel.textContent = state.bypass8D ? '8D: OFF' : '8D: ON';
+        el.bypassLabel.textContent = state.bypass8D ? '8D: مقفول' : '8D: مفتوح';
         el.bypassBtn.className = state.bypass8D
           ? 'inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/40 transition'
           : 'inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition';
         applyExtensionParams();
       });
 
-      el.audioFileInput.addEventListener('change', async (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        try {
-          stopPlayback();
-          const ctx = ensureAudioContext();
-          const arrayBuf = await file.arrayBuffer();
-          const decoded = await ctx.decodeAudioData(arrayBuf);
-          state.trackName = file.name.replace(/\.[^.]+$/, '');
-          el.trackNameDisplay.textContent = state.trackName;
-          setAudioBuffer(decoded);
-          showToast(`Loaded "${file.name}" (${decoded.duration.toFixed(1)}s)`, 'success');
-        } catch (err) {
-          showToast('Could not decode audio file. Try MP3, WAV, or OGG.', 'error');
-        }
+      el.audioFileInput.addEventListener('change', (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (f) uiLoadFile(f);
+        e.target.value = '';
       });
 
       el.demoTrackSelect.addEventListener('change', (e) => {
@@ -2542,7 +2341,7 @@
               ? 'preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/25 transition'
               : 'preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition';
           });
-          showToast(`Applied "${btn.textContent}" preset`, 'info');
+          showToast(`تم تطبيق: ${btn.textContent}`, 'info');
         });
       });
 
@@ -2557,20 +2356,20 @@
             delayMix: state.delayMix, haasMs: state.haasMs, toneLpfHz: state.toneLpfHz,
           };
           localStorage.setItem('spatial_8d_custom_preset', JSON.stringify(snapshot));
-          showToast('Saved your custom 8D setup!', 'success');
+          showToast('اتحفظ الإعداد', 'success');
         } catch (_) {
-          showToast('Storage unavailable in this browser context.', 'warn');
+          showToast('المتصفح مش بيسمح بالحفظ هنا', 'warn');
         }
       });
 
       el.loadPresetBtn.addEventListener('click', () => {
         try {
           const raw = localStorage.getItem('spatial_8d_custom_preset');
-          if (!raw) { showToast('No saved custom setup yet.', 'warn'); return; }
+          if (!raw) { showToast('مفيش إعداد محفوظ لسه', 'warn'); return; }
           applyPresetObject(JSON.parse(raw));
-          showToast('Loaded your saved 8D setup!', 'success');
+          showToast('رجّعت الإعداد المحفوظ', 'success');
         } catch (_) {
-          showToast('Could not load saved setup.', 'error');
+          showToast('مش قادر أرجّع الإعداد المحفوظ', 'error');
         }
       });
 
@@ -2599,6 +2398,518 @@
         requestAnimationFrame(animLoop);
         loadDemoTrack('synth').catch(() => {});
       });
+
+      // =======================================================================
+      // SIMPLE UI LAYER: CapCut-style trim timeline, one-path layout (RTL/Arabic)
+      // =======================================================================
+      const ui = {
+        viewStart: 0,
+        viewEnd: 16,
+        peaks: null,
+        peaksPerSec: 400,
+        dragging: null,
+        dragAnchorT: 0,
+        dragOrig: null,
+        pointers: new Map(),
+        pinch: null,
+        isDemo: true,
+        bubbleTimer: null,
+      };
+
+      const MIN_SEL = 0.3;
+
+      function uiCanvasRect() { return el.waveformCanvas.getBoundingClientRect(); }
+
+      function uiClampView(a, b) {
+        const dur = Math.max(0.2, state.duration);
+        let span = Math.max(0.25, Math.min(b - a, dur));
+        let s = a;
+        if (s < 0) s = 0;
+        if (s + span > dur) s = Math.max(0, dur - span);
+        ui.viewStart = s;
+        ui.viewEnd = s + span;
+      }
+
+      function uiSetView(a, b) { uiClampView(a, b); uiDrawTimeline(); }
+
+      function uiXToTime(clientX) {
+        const r = uiCanvasRect();
+        const ratio = Math.min(1, Math.max(0, (clientX - r.left) / Math.max(1, r.width)));
+        return ui.viewStart + ratio * (ui.viewEnd - ui.viewStart);
+      }
+
+      function uiTimeToRatio(t) {
+        const span = Math.max(0.001, ui.viewEnd - ui.viewStart);
+        return (t - ui.viewStart) / span;
+      }
+
+      function uiSnap(t) { return Math.round(t / 0.05) * 0.05; }
+
+      function uiBuildPeaks(buffer) {
+        ui.peaks = null;
+        if (!buffer) return;
+        const pps = ui.peaksPerSec;
+        const total = Math.max(1, Math.ceil(buffer.duration * pps));
+        const out = new Float32Array(total);
+        const chCount = buffer.numberOfChannels;
+        const chans = [];
+        for (let c = 0; c < Math.min(2, chCount); c++) chans.push(buffer.getChannelData(c));
+        const samplesPerBucket = buffer.length / total;
+        for (let i = 0; i < total; i++) {
+          const start = Math.floor(i * samplesPerBucket);
+          const end = Math.min(buffer.length, Math.floor((i + 1) * samplesPerBucket));
+          const stride = Math.max(1, Math.floor((end - start) / 24));
+          let peak = 0;
+          for (let j = start; j < end; j += stride) {
+            for (let c = 0; c < chans.length; c++) {
+              const v = chans[c][j] < 0 ? -chans[c][j] : chans[c][j];
+              if (v > peak) peak = v;
+            }
+          }
+          out[i] = peak;
+        }
+        ui.peaks = out;
+      }
+
+      function uiFmtTick(t, step) {
+        const m = Math.floor(t / 60);
+        const s = t - m * 60;
+        if (step < 1) return `${m}:${s.toFixed(1).padStart(4, '0')}`;
+        return `${m}:${String(Math.round(s)).padStart(2, '0')}`;
+      }
+
+      function uiDrawTimeline() {
+        const cv = el.waveformCanvas;
+        if (!cv) return;
+        const { w, h, dpr } = resizeCanvasToDisplaySize(cv);
+        const ctx = cv.getContext('2d');
+        ctx.clearRect(0, 0, w, h);
+
+        const dur = Math.max(0.1, state.duration);
+        const v0 = ui.viewStart;
+        const v1 = Math.max(ui.viewStart + 0.05, ui.viewEnd);
+        const span = v1 - v0;
+        const xOf = (t) => ((t - v0) / span) * w;
+
+        const rulerH = 17 * dpr;
+        const top = rulerH + 4 * dpr;
+        const bottom = h - 8 * dpr;
+        const midY = (top + bottom) / 2;
+        const halfH = Math.max(6 * dpr, (bottom - top) / 2);
+
+        // background
+        ctx.fillStyle = '#060a13';
+        ctx.fillRect(0, 0, w, h);
+
+        if (!state.audioBuffer) {
+          ctx.fillStyle = 'rgba(148,163,184,0.6)';
+          ctx.font = `600 ${12 * dpr}px Cairo, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('حمّل ملف صوت الأول عشان تشوف الموجة وتقص', w / 2, h / 2);
+          return;
+        }
+
+        // ---- ruler ----
+        const steps = [0.1, 0.25, 0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300];
+        let step = steps[steps.length - 1];
+        for (let i = 0; i < steps.length; i++) { if (span / steps[i] <= 5.5) { step = steps[i]; break; } }
+        ctx.font = `${9 * dpr}px JetBrains Mono, monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const firstTick = Math.ceil(v0 / step) * step;
+        for (let t = firstTick; t <= v1 + 1e-6; t += step) {
+          const x = xOf(t);
+          ctx.strokeStyle = 'rgba(148,163,184,0.22)';
+          ctx.lineWidth = 1 * dpr;
+          ctx.beginPath();
+          ctx.moveTo(x, rulerH);
+          ctx.lineTo(x, h);
+          ctx.stroke();
+          ctx.fillStyle = 'rgba(148,163,184,0.75)';
+          ctx.fillText(uiFmtTick(t, step), Math.min(w - 18 * dpr, Math.max(18 * dpr, x)), rulerH / 2 + 1 * dpr);
+        }
+        ctx.strokeStyle = 'rgba(148,163,184,0.28)';
+        ctx.beginPath();
+        ctx.moveTo(0, rulerH);
+        ctx.lineTo(w, rulerH);
+        ctx.stroke();
+
+        // ---- waveform ----
+        const arr = ui.peaks;
+        const pps = ui.peaksPerSec;
+        if (arr && arr.length) {
+          const cols = Math.max(1, Math.floor(w / (2 * dpr)));
+          const barW = w / cols;
+          for (let i = 0; i < cols; i++) {
+            const tA = v0 + (i / cols) * span;
+            const tB = v0 + ((i + 1) / cols) * span;
+            let bA = Math.floor(tA * pps);
+            let bB = Math.ceil(tB * pps);
+            if (bB <= bA) bB = bA + 1;
+            let peak = 0;
+            for (let b = bA; b < bB && b < arr.length; b++) { if (b >= 0 && arr[b] > peak) peak = arr[b]; }
+            const barH = Math.max(1.6 * dpr, Math.min(1, peak * 1.6) * halfH * 1.9);
+            const inSel = tA >= state.trimStart - 1e-3 && tB <= state.trimEnd + 1e-3;
+            ctx.fillStyle = inSel ? 'rgba(226,232,240,0.92)' : 'rgba(148,163,184,0.30)';
+            ctx.fillRect(i * barW, midY - barH / 2, Math.max(1 * dpr, barW - 1 * dpr), barH);
+          }
+        }
+
+        // ---- selection tint + dim outside ----
+        const xS = xOf(state.trimStart);
+        const xE = xOf(state.trimEnd);
+        ctx.fillStyle = 'rgba(34,211,238,0.10)';
+        ctx.fillRect(xS, rulerH, Math.max(0, xE - xS), h - rulerH);
+        ctx.fillStyle = 'rgba(2,6,23,0.66)';
+        ctx.fillRect(0, rulerH, Math.max(0, xS), h - rulerH);
+        ctx.fillRect(xE, rulerH, Math.max(0, w - xE), h - rulerH);
+
+        // selection edges
+        ctx.strokeStyle = 'rgba(248,250,252,0.95)';
+        ctx.lineWidth = 2 * dpr;
+        ctx.beginPath();
+        ctx.moveTo(xS, rulerH); ctx.lineTo(xS, h);
+        ctx.moveTo(xE, rulerH); ctx.lineTo(xE, h);
+        ctx.stroke();
+
+        // ---- playhead ----
+        const xp = xOf(state.playhead);
+        if (xp >= -2 && xp <= w + 2) {
+          ctx.strokeStyle = '#22d3ee';
+          ctx.lineWidth = 2 * dpr;
+          ctx.beginPath();
+          ctx.moveTo(xp, rulerH);
+          ctx.lineTo(xp, h);
+          ctx.stroke();
+          ctx.fillStyle = '#22d3ee';
+          ctx.beginPath();
+          ctx.arc(xp, rulerH + 1 * dpr, 4 * dpr, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        uiPositionHandles();
+      }
+
+      function uiPositionHandles() {
+        const hs = document.getElementById('handleStart');
+        const he = document.getElementById('handleEnd');
+        if (!hs || !he) return;
+        const rS = Math.min(1, Math.max(0, uiTimeToRatio(state.trimStart)));
+        const rE = Math.min(1, Math.max(0, uiTimeToRatio(state.trimEnd)));
+        hs.style.left = (rS * 100) + '%';
+        he.style.left = (rE * 100) + '%';
+      }
+
+      function uiShowBubble(text, ratio) {
+        const b = document.getElementById('trimBubble');
+        if (!b) return;
+        b.textContent = text;
+        b.style.left = Math.min(88, Math.max(12, ratio * 100)) + '%';
+        b.classList.add('show');
+        clearTimeout(ui.bubbleTimer);
+        ui.bubbleTimer = setTimeout(() => b.classList.remove('show'), 1200);
+      }
+
+      function uiSyncTrimUI() {
+        const s = state.trimStart;
+        const e = state.trimEnd;
+        const sc = document.getElementById('trimStartChip');
+        const ec = document.getElementById('trimEndChip');
+        const lc = document.getElementById('trimLenChip');
+        if (sc) sc.textContent = formatTime(s);
+        if (ec) ec.textContent = formatTime(e);
+        if (lc) lc.textContent = formatTime(Math.max(0, e - s));
+        el.trimStartSlider.value = s;
+        el.trimEndSlider.value = e;
+        el.trimStartVal.textContent = `${s.toFixed(1)}s`;
+        el.trimEndVal.textContent = `${e.toFixed(1)}s`;
+        uiPositionHandles();
+      }
+
+      function uiSetTrim(s, e) {
+        const dur = Math.max(0.2, state.duration);
+        s = Math.max(0, Math.min(s, dur - MIN_SEL));
+        e = Math.max(s + MIN_SEL, Math.min(e, dur));
+        state.trimStart = Math.round(s * 1000) / 1000;
+        state.trimEnd = Math.round(e * 1000) / 1000;
+        if (state.playhead < state.trimStart) state.playhead = state.trimStart;
+        if (state.playhead > state.trimEnd) state.playhead = state.trimStart;
+        uiSyncTrimUI();
+        uiDrawTimeline();
+        updateTimeDisplay();
+      }
+
+      function uiZoomToSelection() {
+        const s = state.trimStart;
+        const e = state.trimEnd;
+        const pad = Math.max(0.4, (e - s) * 0.08);
+        uiSetView(s - pad, e + pad);
+      }
+
+      function uiZoomAll() { uiSetView(0, Math.max(0.5, state.duration)); }
+
+      function uiSeek(t) {
+        const clamped = Math.min(state.trimEnd, Math.max(state.trimStart, t));
+        state.playhead = clamped;
+        if (state.isPlaying) {
+          startPlayback(state.playhead);
+        } else {
+          computeSpatialAtTime(state.playhead, 0);
+          updateTimeDisplay();
+          uiDrawTimeline();
+          drawRadar(0);
+        }
+      }
+
+      // ---- pointer interaction on the timeline ----
+      function uiTimelinePointerDown(e) {
+        if (!state.audioBuffer) return;
+        e.preventDefault();
+        const wrap = document.getElementById('timelineWrap');
+        try { wrap.setPointerCapture(e.pointerId); } catch (_) {}
+        ui.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        if (ui.pointers.size >= 2) {
+          const pts = Array.from(ui.pointers.values());
+          const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1;
+          const midX = (pts[0].x + pts[1].x) / 2;
+          const r = uiCanvasRect();
+          ui.pinch = {
+            d0: d,
+            span0: ui.viewEnd - ui.viewStart,
+            v0: ui.viewStart,
+            v1: ui.viewEnd,
+            midT: ui.viewStart + Math.min(1, Math.max(0, (midX - r.left) / Math.max(1, r.width))) * (ui.viewEnd - ui.viewStart),
+            midRatio: Math.min(1, Math.max(0, (midX - r.left) / Math.max(1, r.width))),
+          };
+          ui.dragging = null;
+          return;
+        }
+
+        const r = uiCanvasRect();
+        const x = e.clientX - r.left;
+        const t = uiXToTime(e.clientX);
+        const xs = uiTimeToRatio(state.trimStart) * r.width;
+        const xe = uiTimeToRatio(state.trimEnd) * r.width;
+        const HIT = 30;
+        const dS = Math.abs(x - xs);
+        const dE = Math.abs(x - xe);
+
+        if (dS < HIT && dS <= dE) {
+          ui.dragging = 'start';
+          uiShowBubble(`مدة ${formatTime(state.trimEnd - state.trimStart)}`, uiTimeToRatio(state.trimStart));
+        } else if (dE < HIT) {
+          ui.dragging = 'end';
+          uiShowBubble(`مدة ${formatTime(state.trimEnd - state.trimStart)}`, uiTimeToRatio(state.trimEnd));
+        } else if (t > state.trimStart && t < state.trimEnd) {
+          ui.dragging = 'move';
+          ui.dragAnchorT = t;
+          ui.dragOrig = { s: state.trimStart, e: state.trimEnd };
+          uiShowBubble(`${formatTime(state.trimStart)} – ${formatTime(state.trimEnd)}`, uiTimeToRatio((state.trimStart + state.trimEnd) / 2));
+        } else {
+          ui.dragging = 'seek';
+          uiSeek(t);
+        }
+      }
+
+      function uiTimelinePointerMove(e) {
+        if (!ui.pointers.has(e.pointerId)) return;
+        ui.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        e.preventDefault();
+
+        if (ui.pinch && ui.pointers.size >= 2) {
+          const pts = Array.from(ui.pointers.values());
+          const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1;
+          const r = uiCanvasRect();
+          const midX = (pts[0].x + pts[1].x) / 2;
+          const dur = Math.max(0.25, state.duration);
+          const scale = Math.min(4, Math.max(0.25, ui.pinch.d0 / d));
+          const newSpan = Math.min(dur, Math.max(0.25, ui.pinch.span0 * scale));
+          const midRatioNow = Math.min(1, Math.max(0, (midX - r.left) / Math.max(1, r.width)));
+          const centerT = ui.pinch.midT + (midRatioNow - ui.pinch.midRatio) * ui.pinch.span0;
+          uiSetView(centerT - newSpan / 2, centerT + newSpan / 2);
+          return;
+        }
+
+        if (!ui.dragging) return;
+        const t = uiXToTime(e.clientX);
+
+        if (ui.dragging === 'start') {
+          const ns = uiSnap(Math.min(t, state.trimEnd - MIN_SEL));
+          uiSetTrim(ns, state.trimEnd);
+          uiShowBubble(`مدة ${formatTime(state.trimEnd - state.trimStart)}`, uiTimeToRatio(state.trimStart));
+        } else if (ui.dragging === 'end') {
+          const ne = uiSnap(Math.max(t, state.trimStart + MIN_SEL));
+          uiSetTrim(state.trimStart, ne);
+          uiShowBubble(`مدة ${formatTime(state.trimEnd - state.trimStart)}`, uiTimeToRatio(state.trimEnd));
+        } else if (ui.dragging === 'move') {
+          const len = ui.dragOrig.e - ui.dragOrig.s;
+          const delta = t - ui.dragAnchorT;
+          let ns = ui.dragOrig.s + delta;
+          ns = Math.max(0, Math.min(state.duration - len, ns));
+          uiSetTrim(ns, ns + len);
+          uiShowBubble(`${formatTime(state.trimStart)} – ${formatTime(state.trimEnd)}`, uiTimeToRatio((state.trimStart + state.trimEnd) / 2));
+        } else if (ui.dragging === 'seek') {
+          uiSeek(t);
+        }
+      }
+
+      function uiTimelinePointerUp(e) {
+        ui.pointers.delete(e.pointerId);
+        if (ui.pointers.size < 2) ui.pinch = null;
+        if (ui.pointers.size === 0) ui.dragging = null;
+      }
+
+      // ---- intensity ("قوة اللفة") ----
+      function uiApplyIntensity(v) {
+        const t = Math.max(0, Math.min(100, v)) / 100;
+        state.orbitSpeed = Math.round((0.08 + t * 0.42) * 1000) / 1000;
+        state.distance = Math.round((5.2 - t * 4.0) * 100) / 100;
+        el.orbitSpeedSlider.value = state.orbitSpeed;
+        el.orbitSpeedVal.textContent = `${state.orbitSpeed.toFixed(2)} Hz (${(1 / state.orbitSpeed).toFixed(1)}s)`;
+        el.distanceSlider.value = state.distance;
+        el.distanceVal.textContent = `${state.distance.toFixed(1)} m`;
+        const label = v < 25 ? 'هادي' : v < 45 ? 'متوسط' : v < 72 ? 'كلاسيك' : 'سريع';
+        document.getElementById('intensityVal').textContent = `${Math.round(v)}% · ${label}`;
+      }
+
+      function uiSyncIntensityFromState() {
+        const t = Math.max(0, Math.min(1, (state.orbitSpeed - 0.08) / 0.42));
+        const v = Math.round(t * 100);
+        document.getElementById('intensitySlider').value = v;
+        uiApplyIntensity(v);
+      }
+
+      // ---- file loading ----
+      async function uiLoadFile(file) {
+        if (!file) return;
+        try { stopPlayback(); } catch (_) {}
+        const ctx = ensureAudioContext();
+        if (ctx.state === 'suspended') { try { await ctx.resume(); } catch (_) {} }
+        let decoded = null;
+        let lastErr = null;
+        try {
+          const arrayBuf = await file.arrayBuffer();
+          try {
+            decoded = await ctx.decodeAudioData(arrayBuf.slice(0));
+          } catch (err1) {
+            lastErr = err1;
+            decoded = await new Promise((resolve, reject) => {
+              try { ctx.decodeAudioData(arrayBuf.slice(0), resolve, reject); } catch (e2) { reject(e2); }
+            }).catch((err2) => { lastErr = err2; return null; });
+          }
+        } catch (err) {
+          lastErr = err;
+        }
+        if (!decoded) {
+          const errName = lastErr ? (lastErr.name || lastErr.message || String(lastErr)) : 'unknown';
+          console.error('Audio decode failed:', lastErr);
+          const ext = (file.name.split('.').pop() || '').toLowerCase();
+          showToast(`مش قادر أقرا الملف${ext ? ' (' + ext + ')' : ''} — ${errName}`, 'error');
+          return;
+        }
+        ui.isDemo = false;
+        state.trackName = file.name.replace(/\.[^.]+$/, '');
+        setAudioBuffer(decoded);
+        showToast(`تم تحميل «${file.name}» — ${formatTime(decoded.duration)}`, 'success');
+      }
+
+      function uiOnTrackLoaded() {
+        ui.viewStart = 0;
+        ui.viewEnd = Math.max(0.5, state.duration);
+        uiBuildPeaks(state.audioBuffer);
+        const row = document.getElementById('trackRow');
+        if (row) row.classList.remove('hidden');
+        el.trackNameDisplay.textContent = (ui.isDemo ? 'مثال · ' : '') + state.trackName;
+        const dc = document.getElementById('trackDurChip');
+        if (dc) dc.textContent = formatTime(state.duration);
+        state.trimStart = 0;
+        state.trimEnd = Math.max(MIN_SEL, Math.round(state.duration * 1000) / 1000);
+        uiSyncTrimUI();
+        uiSyncIntensityFromState();
+        updatePlayButtonUI();
+        uiDrawTimeline();
+      }
+
+      function uiSyncPlayUI() {
+        const playing = state.isPlaying;
+        el.playPauseText.textContent = playing ? 'وقف' : 'شغّل';
+        const icon = document.getElementById('bigPlayIcon');
+        if (icon) {
+          icon.innerHTML = playing
+            ? '<path d="M7 4h4v16H7zM13 4h4v16h-4z"/>'
+            : '<path d="M8 5.14v13.72a1 1 0 0 0 1.53.85l10.3-6.86a1 1 0 0 0 0-1.7L9.53 4.29A1 1 0 0 0 8 5.14z"/>';
+        }
+      }
+
+      function uiInit() {
+        const wrap = document.getElementById('timelineWrap');
+        wrap.addEventListener('pointerdown', uiTimelinePointerDown);
+        wrap.addEventListener('pointermove', uiTimelinePointerMove);
+        wrap.addEventListener('pointerup', uiTimelinePointerUp);
+        wrap.addEventListener('pointercancel', uiTimelinePointerUp);
+        wrap.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && e.buttons === 0) return; });
+        wrap.addEventListener('wheel', (e) => {
+          if (!state.audioBuffer) return;
+          e.preventDefault();
+          const r = uiCanvasRect();
+          const ratio = Math.min(1, Math.max(0, (e.clientX - r.left) / Math.max(1, r.width)));
+          const t = ui.viewStart + ratio * (ui.viewEnd - ui.viewStart);
+          const span = ui.viewEnd - ui.viewStart;
+          const factor = Math.exp((e.deltaY || 0) * 0.0012);
+          const newSpan = Math.min(state.duration, Math.max(0.25, span * factor));
+          const s = t - ratio * newSpan;
+          uiSetView(s, s + newSpan);
+        }, { passive: false });
+
+        const dz = document.getElementById('dropZone');
+        const openPicker = () => el.audioFileInput.click();
+        dz.addEventListener('click', openPicker);
+        document.getElementById('changeFileBtn').addEventListener('click', openPicker);
+        ['dragenter', 'dragover'].forEach((ev) => {
+          dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.add('dragover'); });
+          document.addEventListener(ev, (e) => { e.preventDefault(); });
+        });
+        ['dragleave', 'drop'].forEach((ev) => {
+          dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.remove('dragover'); });
+        });
+        dz.addEventListener('drop', (e) => {
+          const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+          if (f) uiLoadFile(f);
+        });
+        document.addEventListener('drop', (e) => {
+          e.preventDefault();
+          const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+          if (f && !(e.target.closest && e.target.closest('#dropZone'))) uiLoadFile(f);
+        });
+
+        document.getElementById('zoomSelBtn').addEventListener('click', uiZoomToSelection);
+        document.getElementById('zoomAllBtn').addEventListener('click', uiZoomAll);
+        document.getElementById('trimResetBtn').addEventListener('click', () => {
+          uiSetTrim(0, state.duration);
+          uiZoomAll();
+        });
+
+        document.getElementById('intensitySlider').addEventListener('input', (e) => {
+          uiApplyIntensity(parseFloat(e.target.value));
+          drawRadar(0);
+        });
+        document.getElementById('presetRow').addEventListener('click', () => {
+          uiSyncIntensityFromState();
+        });
+
+        // keep the simple timeline in sync when the advanced sliders move
+        el.trimStartSlider.addEventListener('input', () => { uiSyncTrimUI(); uiDrawTimeline(); });
+        el.trimEndSlider.addEventListener('input', () => { uiSyncTrimUI(); uiDrawTimeline(); });
+
+        uiSyncTrimUI();
+        uiSyncIntensityFromState();
+        uiDrawTimeline();
+      }
+
+      uiInit();
+
     })();
   </script>
 </body>
