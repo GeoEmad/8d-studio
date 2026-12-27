@@ -1,0 +1,2605 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>8D Spatial Audio & Track Splitter Studio</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: #070b14;
+      color: #e2e8f0;
+      overflow-x: hidden;
+    }
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    /* Custom sleek range sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #1e293b;
+      border: 1px solid rgba(148, 163, 184, 0.15);
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 2px solid #0f172a;
+      margin-top: -6px;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.55);
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+      background: #7dd3fc;
+    }
+    input[type="range"]::-moz-range-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #1e293b;
+      border: 1px solid rgba(148, 163, 184, 0.15);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 2px solid #0f172a;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.55);
+    }
+    .panel {
+      background: linear-gradient(180deg, rgba(17, 24, 39, 0.92) 0%, rgba(11, 17, 30, 0.96) 100%);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.65);
+    }
+    .glow-cyan {
+      box-shadow: 0 0 24px -6px rgba(6, 182, 212, 0.45);
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b1120;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm"></div>
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 to-violet-600 flex items-center justify-center shadow-lg shadow-cyan-500/20 shrink-0">
+          <i data-lucide="orbit" class="w-5 h-5 text-white"></i>
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-bold tracking-tight text-white leading-tight">8D Spatial Studio</h1>
+          <p class="text-[11px] text-slate-400 hidden sm:block">HRTF 3D Audio Engine &bull; L/R Track Splitter &bull; Extensions</p>
+        </div>
+      </div>
+
+      <!-- Quick Audio Load & Export Bar -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-cyan-500/10 text-cyan-300 border border-cyan-500/20">
+          <i data-lucide="headphones" class="w-3.5 h-3.5"></i> Use Headphones for 8D
+        </span>
+
+        <label for="audioFileInput" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition">
+          <i data-lucide="upload" class="w-3.5 h-3.5 text-cyan-400"></i>
+          <span>Upload Audio</span>
+        </label>
+        <input id="audioFileInput" type="file" accept="audio/*" class="hidden" />
+
+        <div class="relative">
+          <select id="demoTrackSelect" aria-label="Demo Track" class="appearance-none bg-slate-800/90 hover:bg-slate-700/90 text-xs font-medium text-slate-200 border border-slate-700 rounded-lg pl-2.5 pr-7 py-1.5 focus:outline-none focus:ring-2 focus:ring-cyan-500/50 cursor-pointer">
+            <option value="synth">Demo: Ambient 8D Synth</option>
+            <option value="beat">Demo: Electronic Pulse</option>
+            <option value="pluck">Demo: Acoustic Arpeggio</option>
+          </select>
+          <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 pointer-events-none absolute right-2 top-1/2 -translate-y-1/2"></i>
+        </div>
+
+        <button id="exportWavBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-gradient-to-r from-cyan-500 to-violet-600 hover:from-cyan-400 hover:to-violet-500 text-white shadow-md shadow-cyan-500/20 transition disabled:opacity-50">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span id="exportWavLabel">Export WAV</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-3 sm:px-5 py-4 space-y-4">
+    <!-- Transport + Live Meters Bar -->
+    <section class="panel rounded-2xl p-3 sm:p-4">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <!-- Playback Controls -->
+        <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+          <button id="playPauseBtn" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition shadow-lg shadow-cyan-500/25 min-w-[104px]">
+            <i id="playPauseIcon" data-lucide="play" class="w-4 h-4 fill-current"></i>
+            <span id="playPauseText">Play</span>
+          </button>
+
+          <button id="stopBtn" type="button" title="Stop & Return to Trim Start" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+            <i data-lucide="square" class="w-4 h-4"></i>
+          </button>
+
+          <button id="loopBtn" type="button" title="Toggle Loop" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/40 transition">
+            <i data-lucide="repeat" class="w-3.5 h-3.5"></i>
+            <span>Loop</span>
+          </button>
+
+          <button id="bypassBtn" type="button" title="Toggle 8D Spatial Bypass (Original Dry Audio)" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            <span id="bypassLabel">8D: ON</span>
+          </button>
+
+          <div class="px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center gap-2">
+            <span id="trackNameDisplay" class="text-xs font-medium text-slate-300 max-w-[140px] sm:max-w-[200px] truncate">Ambient 8D Synth</span>
+            <span class="text-slate-600">|</span>
+            <span id="timeDisplay" class="font-mono-num text-xs text-cyan-400">00:00.0 / 00:16.0</span>
+          </div>
+        </div>
+
+        <!-- Master Volume, Speed & Live Stereo L/R Ear Meters -->
+        <div class="flex flex-wrap items-center gap-4">
+          <div class="flex items-center gap-2 min-w-[130px]">
+            <i data-lucide="volume-2" class="w-4 h-4 text-slate-400 shrink-0"></i>
+            <input id="masterVolSlider" type="range" min="0" max="1.5" step="0.01" value="0.9" class="w-24" />
+            <span id="masterVolVal" class="font-mono-num text-[11px] text-slate-300 w-9">90%</span>
+          </div>
+
+          <div class="flex items-center gap-2 min-w-[130px]">
+            <i data-lucide="gauge" class="w-4 h-4 text-slate-400 shrink-0"></i>
+            <input id="speedSlider" type="range" min="0.5" max="2.0" step="0.05" value="1.0" class="w-20" />
+            <span id="speedVal" class="font-mono-num text-[11px] text-slate-300 w-9">1.00x</span>
+          </div>
+
+          <!-- Real-Time Left & Right Ear VU Meters -->
+          <div class="flex items-center gap-2 bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-1.5">
+            <div class="space-y-1 w-28 sm:w-32">
+              <div class="flex items-center gap-1.5">
+                <span class="font-mono-num text-[10px] font-bold text-cyan-400 w-3">L</span>
+                <div class="flex-1 h-2 bg-slate-800 rounded-full overflow-hidden">
+                  <div id="meterLeftBar" class="h-full w-0 bg-gradient-to-r from-cyan-400 via-sky-400 to-emerald-400 rounded-full transition-[width] duration-75"></div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="font-mono-num text-[10px] font-bold text-violet-400 w-3">R</span>
+                <div class="flex-1 h-2 bg-slate-800 rounded-full overflow-hidden">
+                  <div id="meterRightBar" class="h-full w-0 bg-gradient-to-r from-violet-400 via-fuchsia-400 to-rose-400 rounded-full transition-[width] duration-75"></div>
+                </div>
+              </div>
+            </div>
+            <canvas id="miniSpectrumCanvas" width="76" height="28" class="rounded bg-slate-950/80 border border-slate-800/80 hidden sm:block"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Workspace Grid: Spatial Radar + Position/Orbit Controls -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <!-- Left: Interactive 3D/2D Spatial Radar -->
+      <section class="panel rounded-2xl p-4 lg:col-span-5 flex flex-col">
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <h2 class="text-sm font-bold text-white flex items-center gap-1.5">
+              <i data-lucide="radar" class="w-4 h-4 text-cyan-400"></i>
+              Spatial Sound Field
+            </h2>
+            <p class="text-[11px] text-slate-400">Drag the sound orb anywhere to control side &amp; distance</p>
+          </div>
+          <span id="activeZoneBadge" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+            8D Orbit
+          </span>
+        </div>
+
+        <div class="relative w-full aspect-square max-h-[360px] mx-auto my-1 rounded-xl bg-slate-950/90 border border-slate-800/90 overflow-hidden select-none touch-none">
+          <canvas id="radarCanvas" class="w-full h-full block cursor-crosshair"></canvas>
+          <div class="absolute bottom-2 left-2.5 right-2.5 flex items-center justify-between text-[11px] font-mono-num pointer-events-none">
+            <span class="bg-slate-900/85 px-2 py-0.5 rounded border border-slate-800 text-cyan-300">
+              Angle: <strong id="radarAngleReadout">0°</strong>
+            </span>
+            <span class="bg-slate-900/85 px-2 py-0.5 rounded border border-slate-800 text-violet-300">
+              Dist: <strong id="radarDistReadout">2.5m</strong>
+            </span>
+            <span class="bg-slate-900/85 px-2 py-0.5 rounded border border-slate-800 text-emerald-300">
+              Elev: <strong id="radarElevReadout">0.0m</strong>
+            </span>
+          </div>
+        </div>
+
+        <!-- Quick Side Snap Buttons -->
+        <div class="mt-3">
+          <div class="text-[11px] font-medium text-slate-400 mb-1.5">Instant Side Placement (Manual Lock)</div>
+          <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
+            <button type="button" data-snap-angle="-90" class="snap-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800/90 hover:bg-cyan-500/20 hover:text-cyan-300 border border-slate-700/80 transition">Hard L</button>
+            <button type="button" data-snap-angle="-45" class="snap-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800/90 hover:bg-cyan-500/20 hover:text-cyan-300 border border-slate-700/80 transition">Front L</button>
+            <button type="button" data-snap-angle="0" class="snap-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800/90 hover:bg-cyan-500/20 hover:text-cyan-300 border border-slate-700/80 transition">Center</button>
+            <button type="button" data-snap-angle="45" class="snap-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800/90 hover:bg-violet-500/20 hover:text-violet-300 border border-slate-700/80 transition">Front R</button>
+            <button type="button" data-snap-angle="90" class="snap-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800/90 hover:bg-violet-500/20 hover:text-violet-300 border border-slate-700/80 transition">Hard R</button>
+            <button type="button" data-snap-angle="180" class="snap-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800/90 hover:bg-amber-500/20 hover:text-amber-300 border border-slate-700/80 transition">Behind</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Full Spatial Controls & Motion Engine -->
+      <section class="panel rounded-2xl p-4 lg:col-span-7 flex flex-col justify-between space-y-4">
+        <!-- Top: Master Presets -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800/80">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="text-xs font-semibold text-slate-400 mr-1">Presets:</span>
+            <button type="button" data-preset="classic8d" class="preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/25 transition">Classic 8D</button>
+            <button type="button" data-preset="closeAsmr" class="preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition">Close Whisper</button>
+            <button type="button" data-preset="cosmicHall" class="preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition">Cosmic Hall</button>
+            <button type="button" data-preset="pingPongLR" class="preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition">L/R Pendulum</button>
+            <button type="button" data-preset="clubBass" class="preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition">Club Bass 8D</button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="savePresetBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition inline-flex items-center gap-1">
+              <i data-lucide="save" class="w-3.5 h-3.5 text-emerald-400"></i> Save
+            </button>
+            <button id="loadPresetBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition inline-flex items-center gap-1">
+              <i data-lucide="folder-open" class="w-3.5 h-3.5 text-amber-400"></i> Load
+            </button>
+          </div>
+        </div>
+
+        <!-- Sliders Grid: Side, Distance, Elevation, Orbit Speed -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- Side / Azimuth -->
+          <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <label for="azimuthSlider" class="text-xs font-semibold text-slate-200 flex items-center gap-1.5">
+                <i data-lucide="compass" class="w-3.5 h-3.5 text-cyan-400"></i> Side / Azimuth Angle
+              </label>
+              <span id="azimuthVal" class="font-mono-num text-xs text-cyan-400 font-semibold">0° (Center)</span>
+            </div>
+            <input id="azimuthSlider" type="range" min="-180" max="180" step="1" value="0" class="w-full" />
+            <div class="flex justify-between text-[10px] text-slate-500 font-mono-num">
+              <span>-180° Back</span>
+              <span>-90° Left</span>
+              <span>0° Front</span>
+              <span>+90° Right</span>
+              <span>+180°</span>
+            </div>
+          </div>
+
+          <!-- Distance -->
+          <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <label for="distanceSlider" class="text-xs font-semibold text-slate-200 flex items-center gap-1.5">
+                <i data-lucide="move-diagonal" class="w-3.5 h-3.5 text-violet-400"></i> Sound Distance
+              </label>
+              <span id="distanceVal" class="font-mono-num text-xs text-violet-400 font-semibold">2.5 m</span>
+            </div>
+            <input id="distanceSlider" type="range" min="0.2" max="12" step="0.1" value="2.5" class="w-full" />
+            <div class="flex justify-between text-[10px] text-slate-500 font-mono-num">
+              <span>0.2m Close</span>
+              <span>4m Room</span>
+              <span>12m Far</span>
+            </div>
+          </div>
+
+          <!-- Elevation -->
+          <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <label for="elevationSlider" class="text-xs font-semibold text-slate-200 flex items-center gap-1.5">
+                <i data-lucide="arrow-up-down" class="w-3.5 h-3.5 text-emerald-400"></i> Vertical Height (Elevation)
+              </label>
+              <span id="elevationVal" class="font-mono-num text-xs text-emerald-400 font-semibold">0.0 m</span>
+            </div>
+            <input id="elevationSlider" type="range" min="-5" max="5" step="0.1" value="0" class="w-full" />
+            <div class="flex justify-between text-[10px] text-slate-500 font-mono-num">
+              <span>-5m Below</span>
+              <span>0m Ear Level</span>
+              <span>+5m Above</span>
+            </div>
+          </div>
+
+          <!-- 8D Rotation Speed -->
+          <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <label for="orbitSpeedSlider" class="text-xs font-semibold text-slate-200 flex items-center gap-1.5">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-amber-400"></i> 8D Motion Speed
+              </label>
+              <span id="orbitSpeedVal" class="font-mono-num text-xs text-amber-400 font-semibold">0.15 Hz (6.7s)</span>
+            </div>
+            <input id="orbitSpeedSlider" type="range" min="0.02" max="1.2" step="0.01" value="0.15" class="w-full" />
+            <div class="flex justify-between text-[10px] text-slate-500 font-mono-num">
+              <span>Slow Drift</span>
+              <span>Classic 8D</span>
+              <span>Fast Spin</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 8D Motion Pattern & Physics Options -->
+        <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-slate-200 flex items-center gap-1.5">
+              <i data-lucide="waypoints" class="w-3.5 h-3.5 text-cyan-400"></i> 8D Motion Pattern
+            </span>
+            <div class="flex items-center gap-2">
+              <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
+                <input id="airAbsorptionToggle" type="checkbox" checked class="rounded border-slate-600 bg-slate-800 text-cyan-500 focus:ring-cyan-500/40" />
+                <span>Distance Air Absorption</span>
+              </label>
+              <select id="distanceModelSelect" aria-label="Distance Model" class="bg-slate-800 text-[11px] text-slate-200 border border-slate-700 rounded-md px-2 py-1 focus:outline-none">
+                <option value="inverse">Inverse Falloff</option>
+                <option value="linear">Linear Falloff</option>
+                <option value="exponential">Exponential</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="motionModeGroup" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-1.5">
+            <button type="button" data-motion="orbitCW" class="motion-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-cyan-500 text-slate-950 transition">Orbit CW</button>
+            <button type="button" data-motion="orbitCCW" class="motion-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 transition">Orbit CCW</button>
+            <button type="button" data-motion="pendulum" class="motion-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 transition">L/R Swing</button>
+            <button type="button" data-motion="figure8" class="motion-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 transition">Figure-8</button>
+            <button type="button" data-motion="frontBack" class="motion-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 transition">Front-Back</button>
+            <button type="button" data-motion="drift" class="motion-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 transition">3D Drift</button>
+            <button type="button" data-motion="manual" class="motion-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 transition">Manual</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Track Trimmer & Left/Right Segment Splitter -->
+    <section class="panel rounded-2xl p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-bold text-white flex items-center gap-1.5">
+            <i data-lucide="scissors" class="w-4 h-4 text-violet-400"></i>
+            Track Trimmer &amp; Left / Right Ear Splitter
+          </h2>
+          <p class="text-[11px] text-slate-400">Trim the soundtrack and split parts to play on the Left ear, Right ear, Center, 8D Orbit, or custom 3D spots.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="splitAtPlayheadBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-violet-600 hover:bg-violet-500 text-white transition shadow-sm">
+            <i data-lucide="split" class="w-3.5 h-3.5"></i> Split at Playhead
+          </button>
+          <button id="autoAlternateLRBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 transition">
+            <i data-lucide="arrow-left-right" class="w-3.5 h-3.5"></i> Alternate L / R (4s)
+          </button>
+          <button id="halfLRBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-violet-300 border border-slate-700 transition">
+            <i data-lucide="columns-2" class="w-3.5 h-3.5"></i> 50% Left / 50% Right
+          </button>
+          <button id="resetSegmentsBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset Full 8D
+          </button>
+        </div>
+      </div>
+
+      <!-- Waveform Canvas -->
+      <div class="relative w-full h-32 sm:h-36 rounded-xl bg-slate-950 border border-slate-800 overflow-hidden select-none">
+        <canvas id="waveformCanvas" class="w-full h-full block cursor-pointer"></canvas>
+        <div class="absolute top-1.5 left-2.5 flex items-center gap-2 pointer-events-none text-[10px] font-medium">
+          <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">L = Left Ear</span>
+          <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-violet-500/20 text-violet-300 border border-violet-500/30">R = Right Ear</span>
+          <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">8D = Spatial Orbit</span>
+          <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">C = Center / Custom</span>
+        </div>
+      </div>
+
+      <!-- Global Trim & Crossfade Controls -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 bg-slate-900/70 border border-slate-800/80 rounded-xl p-3">
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs">
+            <span class="text-slate-300 font-medium">Trim Start</span>
+            <span id="trimStartVal" class="font-mono-num text-cyan-400">0.0s</span>
+          </div>
+          <input id="trimStartSlider" type="range" min="0" max="16" step="0.1" value="0" class="w-full" />
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs">
+            <span class="text-slate-300 font-medium">Trim End</span>
+            <span id="trimEndVal" class="font-mono-num text-violet-400">16.0s</span>
+          </div>
+          <input id="trimEndSlider" type="range" min="0" max="16" step="0.1" value="16" class="w-full" />
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs">
+            <span class="text-slate-300 font-medium">Segment Transition Glide</span>
+            <span id="glideVal" class="font-mono-num text-emerald-400">80 ms</span>
+          </div>
+          <input id="glideSlider" type="range" min="10" max="500" step="10" value="80" class="w-full" />
+        </div>
+      </div>
+
+      <!-- Segments List -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-slate-300">Soundtrack Segments (<span id="segmentCount">1</span>)</span>
+          <button id="addSegmentBtn" type="button" class="text-xs font-semibold text-cyan-400 hover:text-cyan-300 inline-flex items-center gap-1 transition">
+            <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Add Custom Part
+          </button>
+        </div>
+        <div id="segmentsList" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5"></div>
+      </div>
+    </section>
+
+    <!-- Modular Studio Extensions Rack -->
+    <section class="panel rounded-2xl p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
+        <div>
+          <h2 class="text-sm font-bold text-white flex items-center gap-1.5">
+            <i data-lucide="puzzle" class="w-4 h-4 text-emerald-400"></i>
+            Studio Extensions &amp; FX Rack
+          </h2>
+          <p class="text-[11px] text-slate-400">Enable and customize reverb, EQ, ping-pong echo, stereo widener, binaural beats, and tone filters.</p>
+        </div>
+        <!-- Extension Tabs -->
+        <div id="extTabs" class="flex flex-wrap gap-1.5">
+          <button type="button" data-ext-tab="reverb" class="ext-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 transition">3D Reverb</button>
+          <button type="button" data-ext-tab="eq" class="ext-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition">3-Band EQ</button>
+          <button type="button" data-ext-tab="delay" class="ext-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition">Ping-Pong Echo</button>
+          <button type="button" data-ext-tab="widener" class="ext-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition">Haas Widener &amp; Filter</button>
+          <button type="button" data-ext-tab="binaural" class="ext-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition">Binaural Beats</button>
+        </div>
+      </div>
+
+      <!-- Tab 1: 3D Reverb -->
+      <div id="ext-panel-reverb" class="ext-panel grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
+        <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-white">Room Space Reverb</span>
+            <label class="inline-flex items-center gap-1.5 text-xs cursor-pointer">
+              <input id="reverbToggle" type="checkbox" checked class="rounded border-slate-600 bg-slate-800 text-cyan-500" />
+              <span class="text-cyan-400 font-medium">Active</span>
+            </label>
+          </div>
+          <select id="reverbRoomSelect" class="w-full bg-slate-800 text-xs text-slate-200 border border-slate-700 rounded-lg px-2.5 py-2 focus:outline-none">
+            <option value="concert">Concert Hall (Classic 8D)</option>
+            <option value="studio">Warm Studio Booth</option>
+            <option value="cathedral">Grand Cathedral</option>
+            <option value="cosmic">Cosmic Cavern</option>
+            <option value="small">Intimate Room</option>
+          </select>
+        </div>
+
+        <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 space-y-2">
+          <div class="flex justify-between text-xs">
+            <span class="text-slate-300 font-medium">Reverb Wet Mix</span>
+            <span id="reverbMixVal" class="font-mono-num text-cyan-400">32%</span>
+          </div>
+          <input id="reverbMixSlider" type="range" min="0" max="1" step="0.01" value="0.32" class="w-full" />
+        </div>
+
+        <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 space-y-2">
+          <div class="flex justify-between text-xs">
+            <span class="text-slate-300 font-medium">Decay Tail</span>
+            <span id="reverbDecayVal" class="font-mono-num text-violet-400">2.6 s</span>
+          </div>
+          <input id="reverbDecaySlider" type="range" min="0.4" max="6.0" step="0.2" value="2.6" class="w-full" />
+        </div>
+      </div>
+
+      <!-- Tab 2: 3-Band EQ -->
+      <div id="ext-panel-eq" class="ext-panel hidden space-y-3">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-xs text-slate-400 mr-1">EQ Curves:</span>
+          <button type="button" data-eq="flat" class="eq-preset-btn px-2.5 py-1 rounded-md text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">Flat</button>
+          <button type="button" data-eq="bass" class="eq-preset-btn px-2.5 py-1 rounded-md text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">Deep Bass</button>
+          <button type="button" data-eq="vocal" class="eq-preset-btn px-2.5 py-1 rounded-md text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">Vocal Clarity</button>
+          <button type="button" data-eq="lofi" class="eq-preset-btn px-2.5 py-1 rounded-md text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">Warm Lo-Fi</button>
+          <button type="button" data-eq="bright" class="eq-preset-btn px-2.5 py-1 rounded-md text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">Airy Sparkle</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 space-y-2">
+            <div class="flex justify-between text-xs">
+              <span class="text-slate-300 font-medium">Bass (120 Hz)</span>
+              <span id="eqBassVal" class="font-mono-num text-cyan-400">0 dB</span>
+            </div>
+            <input id="eqBassSlider" type="range" min="-12" max="12" step="0.5" value="0" class="w-full" />
+          </div>
+          <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 space-y-2">
+            <div class="flex justify-between text-xs">
+              <span class="text-slate-300 font-medium">Mid (1 kHz)</span>
+              <span id="eqMidVal" class="font-mono-num text-emerald-400">0 dB</span>
+            </div>
+            <input id="eqMidSlider" type="range" min="-12" max="12" step="0.5" value="0" class="w-full" />
+          </div>
+          <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 space-y-2">
+            <div class="flex justify-between text-xs">
+              <span class="text-slate-300 font-medium">Treble (6 kHz)</span>
+              <span id="eqTrebleVal" class="font-mono-num text-violet-400">0 dB</span>
+            </div>
+            <input id="eqTrebleSlider" type="range" min="-12" max="12" step="0.5" value="0" class="w-full" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 3: Ping-Pong Echo -->
+      <div id="ext-panel-delay" class="ext-panel hidden grid grid-cols-1 sm:grid-cols-4 gap-4 items-center">
+        <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 flex items-center justify-between">
+          <div>
+            <div class="text-xs font-semibold text-white">Ping-Pong Echo</div>
+            <div class="text-[11px] text-slate-400">Bounces L &harr; R</div>
+          </div>
+          <input id="delayToggle" type="checkbox" class="w-4 h-4 rounded border-slate-600 bg-slate-800 text-cyan-500 cursor-pointer" />
+        </div>
+        <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 space-y-2">
+          <div class="flex justify-between text-xs">
+            <span class="text-slate-300 font-medium">Echo Time</span>
+            <span id="delayTimeVal" class="font-mono-num text-cyan-400">280 ms</span>
+          </div>
+          <input id="delayTimeSlider" type="range" min="0.06" max="0.8" step="0.02" value="0.28" class="w-full" />
+        </div>
+        <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 space-y-2">
+          <div class="flex justify-between text-xs">
+            <span class="text-slate-300 font-medium">Feedback</span>
+            <span id="delayFeedbackVal" class="font-mono-num text-violet-400">40%</span>
+          </div>
+          <input id="delayFeedbackSlider" type="range" min="0" max="0.85" step="0.01" value="0.4" class="w-full" />
+        </div>
+        <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 space-y-2">
+          <div class="flex justify-between text-xs">
+            <span class="text-slate-300 font-medium">Echo Mix</span>
+            <span id="delayMixVal" class="font-mono-num text-emerald-400">30%</span>
+          </div>
+          <input id="delayMixSlider" type="range" min="0" max="1" step="0.01" value="0.3" class="w-full" />
+        </div>
+      </div>
+
+      <!-- Tab 4: Haas Stereo Widener & Tone Filter -->
+      <div id="ext-panel-widener" class="ext-panel hidden grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 space-y-2">
+          <div class="flex justify-between text-xs">
+            <span class="text-slate-300 font-medium">Haas Stereo Width (R Delay)</span>
+            <span id="haasVal" class="font-mono-num text-cyan-400">0 ms</span>
+          </div>
+          <input id="haasSlider" type="range" min="0" max="25" step="1" value="0" class="w-full" />
+          <p class="text-[10px] text-slate-500">Adds micro-delay to widen perceived stereo field</p>
+        </div>
+        <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 space-y-2">
+          <div class="flex justify-between text-xs">
+            <span class="text-slate-300 font-medium">Tone Low-Pass Filter</span>
+            <span id="toneLpfVal" class="font-mono-num text-violet-400">20.0 kHz</span>
+          </div>
+          <input id="toneLpfSlider" type="range" min="400" max="20000" step="100" value="20000" class="w-full" />
+          <p class="text-[10px] text-slate-500">Lower for underwater / muffled outside-room effect</p>
+        </div>
+        <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 space-y-2">
+          <div class="flex justify-between text-xs">
+            <span class="text-slate-300 font-medium">Warmth / Saturation</span>
+            <span id="driveVal" class="font-mono-num text-amber-400">0%</span>
+          </div>
+          <input id="driveSlider" type="range" min="0" max="100" step="1" value="0" class="w-full" />
+          <p class="text-[10px] text-slate-500">Analog tape-style harmonic warmth</p>
+        </div>
+      </div>
+
+      <!-- Tab 5: Binaural Beats Extension -->
+      <div id="ext-panel-binaural" class="ext-panel hidden grid grid-cols-1 sm:grid-cols-4 gap-4 items-center">
+        <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 flex items-center justify-between">
+          <div>
+            <div class="text-xs font-semibold text-white">Binaural Layer</div>
+            <div class="text-[11px] text-slate-400">Pure L/R tone diff</div>
+          </div>
+          <input id="binauralToggle" type="checkbox" class="w-4 h-4 rounded border-slate-600 bg-slate-800 text-cyan-500 cursor-pointer" />
+        </div>
+        <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 space-y-2">
+          <span class="text-xs text-slate-300 font-medium block">Brainwave Preset</span>
+          <select id="binauralPresetSelect" class="w-full bg-slate-800 text-xs text-slate-200 border border-slate-700 rounded-lg px-2 py-1.5">
+            <option value="10">Alpha 10 Hz (Relax)</option>
+            <option value="6">Theta 6 Hz (Deep Flow)</option>
+            <option value="18">Beta 18 Hz (Focus)</option>
+            <option value="40">Gamma 40 Hz (Alert)</option>
+            <option value="3">Delta 3 Hz (Sleep)</option>
+          </select>
+        </div>
+        <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 space-y-2">
+          <div class="flex justify-between text-xs">
+            <span class="text-slate-300 font-medium">Carrier Pitch</span>
+            <span id="binauralCarrierVal" class="font-mono-num text-cyan-400">200 Hz</span>
+          </div>
+          <input id="binauralCarrierSlider" type="range" min="100" max="440" step="5" value="200" class="w-full" />
+        </div>
+        <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 space-y-2">
+          <div class="flex justify-between text-xs">
+            <span class="text-slate-300 font-medium">Binaural Volume</span>
+            <span id="binauralVolVal" class="font-mono-num text-emerald-400">12%</span>
+          </div>
+          <input id="binauralVolSlider" type="range" min="0" max="0.4" step="0.01" value="0.12" class="w-full" />
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      // =========================================================================
+      // STATE
+      // =========================================================================
+      const state = {
+        audioCtx: null,
+        audioBuffer: null,
+        trackName: 'Ambient 8D Synth',
+        duration: 16,
+        isPlaying: false,
+        loop: true,
+        bypass8D: false,
+        playhead: 0,
+        playStartCtxTime: 0,
+        playStartOffset: 0,
+
+        // Trim range (seconds)
+        trimStart: 0,
+        trimEnd: 16,
+        glideMs: 80,
+
+        // Master controls
+        masterVolume: 0.9,
+        playbackRate: 1.0,
+
+        // Spatial controls
+        motionMode: 'orbitCW', // orbitCW, orbitCCW, pendulum, figure8, frontBack, drift, manual
+        azimuthDeg: 0,         // -180 to +180 (-90 = Left, +90 = Right, 0 = Front)
+        distance: 2.5,         // 0.2 to 12 meters
+        elevation: 0.0,        // -5 to +5 meters
+        orbitSpeed: 0.15,      // Hz
+        airAbsorption: true,
+        distanceModel: 'inverse',
+        orbitPhase: 0,
+        lastAnimTime: 0,
+
+        // Live computed position (can be overridden by active segment)
+        liveAzimuthDeg: 0,
+        liveDistance: 2.5,
+        liveElevation: 0,
+        activeSegmentId: null,
+        orbitTrail: [],
+
+        // Segments for L/R/8D splitting
+        segments: [
+          { id: 1, start: 0, end: 16, mode: '8d', angle: 0, distance: 2.5, gain: 1.0, muted: false }
+        ],
+        nextSegmentId: 2,
+
+        // Extensions
+        reverbEnabled: true,
+        reverbRoom: 'concert',
+        reverbMix: 0.32,
+        reverbDecay: 2.6,
+
+        eqBass: 0,
+        eqMid: 0,
+        eqTreble: 0,
+
+        delayEnabled: false,
+        delayTime: 0.28,
+        delayFeedback: 0.4,
+        delayMix: 0.3,
+
+        haasMs: 0,
+        toneLpfHz: 20000,
+        driveAmount: 0,
+
+        binauralEnabled: false,
+        binauralBeatHz: 10,
+        binauralCarrierHz: 200,
+        binauralVol: 0.12,
+      };
+
+      // Audio Graph Nodes
+      const nodes = {
+        source: null,
+        segmentGain: null,
+        eqLow: null,
+        eqMid: null,
+        eqHigh: null,
+        shaper: null,
+        toneLpf: null,
+        airLpf: null,
+        panner: null,
+        dryDirectGain: null,
+        wetSpatialGain: null,
+        // Haas widener
+        haasSplitter: null,
+        haasMerger: null,
+        haasRightDelay: null,
+        // Reverb
+        reverbConvolver: null,
+        reverbWet: null,
+        reverbDry: null,
+        // Ping-pong delay
+        delayL: null,
+        delayR: null,
+        delayFbL: null,
+        delayFbR: null,
+        delayWet: null,
+        delayMerger: null,
+        // Binaural
+        binOscL: null,
+        binOscR: null,
+        binGain: null,
+        // Master & Metering
+        masterGain: null,
+        meterSplitter: null,
+        analyserL: null,
+        analyserR: null,
+        analyserMix: null,
+      };
+
+      // DOM Refs
+      const el = {
+        audioFileInput: document.getElementById('audioFileInput'),
+        demoTrackSelect: document.getElementById('demoTrackSelect'),
+        exportWavBtn: document.getElementById('exportWavBtn'),
+        exportWavLabel: document.getElementById('exportWavLabel'),
+        playPauseBtn: document.getElementById('playPauseBtn'),
+        playPauseIcon: document.getElementById('playPauseIcon'),
+        playPauseText: document.getElementById('playPauseText'),
+        stopBtn: document.getElementById('stopBtn'),
+        loopBtn: document.getElementById('loopBtn'),
+        bypassBtn: document.getElementById('bypassBtn'),
+        bypassLabel: document.getElementById('bypassLabel'),
+        trackNameDisplay: document.getElementById('trackNameDisplay'),
+        timeDisplay: document.getElementById('timeDisplay'),
+        masterVolSlider: document.getElementById('masterVolSlider'),
+        masterVolVal: document.getElementById('masterVolVal'),
+        speedSlider: document.getElementById('speedSlider'),
+        speedVal: document.getElementById('speedVal'),
+        meterLeftBar: document.getElementById('meterLeftBar'),
+        meterRightBar: document.getElementById('meterRightBar'),
+        miniSpectrumCanvas: document.getElementById('miniSpectrumCanvas'),
+        radarCanvas: document.getElementById('radarCanvas'),
+        radarAngleReadout: document.getElementById('radarAngleReadout'),
+        radarDistReadout: document.getElementById('radarDistReadout'),
+        radarElevReadout: document.getElementById('radarElevReadout'),
+        activeZoneBadge: document.getElementById('activeZoneBadge'),
+        azimuthSlider: document.getElementById('azimuthSlider'),
+        azimuthVal: document.getElementById('azimuthVal'),
+        distanceSlider: document.getElementById('distanceSlider'),
+        distanceVal: document.getElementById('distanceVal'),
+        elevationSlider: document.getElementById('elevationSlider'),
+        elevationVal: document.getElementById('elevationVal'),
+        orbitSpeedSlider: document.getElementById('orbitSpeedSlider'),
+        orbitSpeedVal: document.getElementById('orbitSpeedVal'),
+        airAbsorptionToggle: document.getElementById('airAbsorptionToggle'),
+        distanceModelSelect: document.getElementById('distanceModelSelect'),
+        waveformCanvas: document.getElementById('waveformCanvas'),
+        trimStartSlider: document.getElementById('trimStartSlider'),
+        trimStartVal: document.getElementById('trimStartVal'),
+        trimEndSlider: document.getElementById('trimEndSlider'),
+        trimEndVal: document.getElementById('trimEndVal'),
+        glideSlider: document.getElementById('glideSlider'),
+        glideVal: document.getElementById('glideVal'),
+        segmentsList: document.getElementById('segmentsList'),
+        segmentCount: document.getElementById('segmentCount'),
+        splitAtPlayheadBtn: document.getElementById('splitAtPlayheadBtn'),
+        autoAlternateLRBtn: document.getElementById('autoAlternateLRBtn'),
+        halfLRBtn: document.getElementById('halfLRBtn'),
+        resetSegmentsBtn: document.getElementById('resetSegmentsBtn'),
+        addSegmentBtn: document.getElementById('addSegmentBtn'),
+        savePresetBtn: document.getElementById('savePresetBtn'),
+        loadPresetBtn: document.getElementById('loadPresetBtn'),
+        // Extensions
+        reverbToggle: document.getElementById('reverbToggle'),
+        reverbRoomSelect: document.getElementById('reverbRoomSelect'),
+        reverbMixSlider: document.getElementById('reverbMixSlider'),
+        reverbMixVal: document.getElementById('reverbMixVal'),
+        reverbDecaySlider: document.getElementById('reverbDecaySlider'),
+        reverbDecayVal: document.getElementById('reverbDecayVal'),
+        eqBassSlider: document.getElementById('eqBassSlider'),
+        eqBassVal: document.getElementById('eqBassVal'),
+        eqMidSlider: document.getElementById('eqMidSlider'),
+        eqMidVal: document.getElementById('eqMidVal'),
+        eqTrebleSlider: document.getElementById('eqTrebleSlider'),
+        eqTrebleVal: document.getElementById('eqTrebleVal'),
+        delayToggle: document.getElementById('delayToggle'),
+        delayTimeSlider: document.getElementById('delayTimeSlider'),
+        delayTimeVal: document.getElementById('delayTimeVal'),
+        delayFeedbackSlider: document.getElementById('delayFeedbackSlider'),
+        delayFeedbackVal: document.getElementById('delayFeedbackVal'),
+        delayMixSlider: document.getElementById('delayMixSlider'),
+        delayMixVal: document.getElementById('delayMixVal'),
+        haasSlider: document.getElementById('haasSlider'),
+        haasVal: document.getElementById('haasVal'),
+        toneLpfSlider: document.getElementById('toneLpfSlider'),
+        toneLpfVal: document.getElementById('toneLpfVal'),
+        driveSlider: document.getElementById('driveSlider'),
+        driveVal: document.getElementById('driveVal'),
+        binauralToggle: document.getElementById('binauralToggle'),
+        binauralPresetSelect: document.getElementById('binauralPresetSelect'),
+        binauralCarrierSlider: document.getElementById('binauralCarrierSlider'),
+        binauralCarrierVal: document.getElementById('binauralCarrierVal'),
+        binauralVolSlider: document.getElementById('binauralVolSlider'),
+        binauralVolVal: document.getElementById('binauralVolVal'),
+        toastContainer: document.getElementById('toastContainer'),
+      };
+
+      // =========================================================================
+      // TOAST NOTIFICATIONS
+      // =========================================================================
+      function showToast(msg, type = 'info') {
+        const colors = {
+          info: 'bg-slate-900 border-cyan-500/40 text-cyan-200',
+          success: 'bg-slate-900 border-emerald-500/40 text-emerald-200',
+          warn: 'bg-slate-900 border-amber-500/40 text-amber-200',
+          error: 'bg-slate-900 border-rose-500/40 text-rose-200',
+        };
+        const div = document.createElement('div');
+        div.className = `pointer-events-auto px-3.5 py-2.5 rounded-xl border text-xs font-medium shadow-xl transition-all duration-300 opacity-0 translate-y-2 ${colors[type] || colors.info}`;
+        div.textContent = msg;
+        el.toastContainer.appendChild(div);
+        requestAnimationFrame(() => {
+          div.classList.remove('opacity-0', 'translate-y-2');
+        });
+        setTimeout(() => {
+          div.classList.add('opacity-0', 'translate-y-2');
+          setTimeout(() => div.remove(), 320);
+        }, 2800);
+      }
+
+      function formatTime(sec) {
+        const s = Math.max(0, Number.isFinite(sec) ? sec : 0);
+        const mins = Math.floor(s / 60);
+        const rem = (s % 60).toFixed(1).padStart(4, '0');
+        return `${String(mins).padStart(2, '0')}:${rem}`;
+      }
+
+      function angleLabel(deg) {
+        const d = Math.round(deg);
+        if (Math.abs(d) <= 10) return `${d}° (Center)`;
+        if (d <= -160 || d >= 160) return `${d}° (Behind)`;
+        if (d < 0) return `${d}° (Left)`;
+        return `+${d}° (Right)`;
+      }
+
+      // =========================================================================
+      // AUDIO ENGINE INITIALIZATION & GRAPH
+      // =========================================================================
+      function makeDistortionCurve(amount) {
+        const samples = 44100;
+        const curve = new Float32Array(samples);
+        if (amount <= 0) {
+          for (let i = 0; i < samples; i++) {
+            curve[i] = (i * 2) / samples - 1;
+          }
+          return curve;
+        }
+        const k = amount * 1.6;
+        for (let i = 0; i < samples; i++) {
+          const x = (i * 2) / samples - 1;
+          curve[i] = ((3 + k) * x * 20 * (Math.PI / 180)) / (Math.PI + k * Math.abs(x));
+        }
+        return curve;
+      }
+
+      function createImpulseResponse(ctx, roomType, decay) {
+        const sr = ctx.sampleRate;
+        const length = Math.max(1, Math.floor(sr * decay));
+        const impulse = ctx.createBuffer(2, length, sr);
+        const dampingMap = {
+          studio: 3.4,
+          small: 4.0,
+          concert: 2.2,
+          cathedral: 1.5,
+          cosmic: 1.1,
+        };
+        const damp = dampingMap[roomType] || 2.2;
+        for (let ch = 0; ch < 2; ch++) {
+          const data = impulse.getChannelData(ch);
+          let lp = 0;
+          const alpha = roomType === 'studio' ? 0.35 : roomType === 'cosmic' ? 0.18 : 0.25;
+          for (let i = 0; i < length; i++) {
+            const t = i / length;
+            const env = Math.pow(1 - t, damp);
+            const white = (Math.random() * 2 - 1);
+            lp = lp + alpha * (white - lp);
+            data[i] = lp * env * 0.7;
+          }
+        }
+        return impulse;
+      }
+
+      function ensureAudioContext() {
+        if (!state.audioCtx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          state.audioCtx = new AudioCtx();
+          buildAudioGraph(state.audioCtx);
+        }
+        if (state.audioCtx.state === 'suspended') {
+          state.audioCtx.resume();
+        }
+        return state.audioCtx;
+      }
+
+      function buildAudioGraph(ctx) {
+        nodes.segmentGain = ctx.createGain();
+        nodes.eqLow = ctx.createBiquadFilter();
+        nodes.eqLow.type = 'lowshelf';
+        nodes.eqLow.frequency.value = 120;
+
+        nodes.eqMid = ctx.createBiquadFilter();
+        nodes.eqMid.type = 'peaking';
+        nodes.eqMid.frequency.value = 1000;
+        nodes.eqMid.Q.value = 1.0;
+
+        nodes.eqHigh = ctx.createBiquadFilter();
+        nodes.eqHigh.type = 'highshelf';
+        nodes.eqHigh.frequency.value = 6000;
+
+        nodes.shaper = ctx.createWaveShaper();
+        nodes.shaper.curve = makeDistortionCurve(state.driveAmount);
+        nodes.shaper.oversample = '2x';
+
+        nodes.toneLpf = ctx.createBiquadFilter();
+        nodes.toneLpf.type = 'lowpass';
+        nodes.toneLpf.frequency.value = state.toneLpfHz;
+
+        nodes.airLpf = ctx.createBiquadFilter();
+        nodes.airLpf.type = 'lowpass';
+        nodes.airLpf.frequency.value = 20000;
+
+        // HRTF 3D Panner
+        nodes.panner = ctx.createPanner();
+        nodes.panner.panningModel = 'HRTF';
+        nodes.panner.distanceModel = state.distanceModel;
+        nodes.panner.refDistance = 1.0;
+        nodes.panner.maxDistance = 20.0;
+        nodes.panner.rolloffFactor = 1.15;
+        nodes.panner.coneInnerAngle = 360;
+        nodes.panner.coneOuterAngle = 360;
+
+        // Bypass vs Spatial crossfade
+        nodes.dryDirectGain = ctx.createGain();
+        nodes.wetSpatialGain = ctx.createGain();
+        nodes.dryDirectGain.gain.value = state.bypass8D ? 1 : 0;
+        nodes.wetSpatialGain.gain.value = state.bypass8D ? 0 : 1;
+
+        // Haas Stereo Widener
+        nodes.haasSplitter = ctx.createChannelSplitter(2);
+        nodes.haasMerger = ctx.createChannelMerger(2);
+        nodes.haasRightDelay = ctx.createDelay(0.05);
+        nodes.haasRightDelay.delayTime.value = state.haasMs / 1000;
+
+        // Reverb
+        nodes.reverbConvolver = ctx.createConvolver();
+        nodes.reverbConvolver.buffer = createImpulseResponse(ctx, state.reverbRoom, state.reverbDecay);
+        nodes.reverbWet = ctx.createGain();
+        nodes.reverbDry = ctx.createGain();
+
+        // Ping-Pong Delay
+        nodes.delayL = ctx.createDelay(1.0);
+        nodes.delayR = ctx.createDelay(1.0);
+        nodes.delayFbL = ctx.createGain();
+        nodes.delayFbR = ctx.createGain();
+        nodes.delayWet = ctx.createGain();
+        nodes.delayMerger = ctx.createChannelMerger(2);
+
+        // Master + Metering
+        nodes.masterGain = ctx.createGain();
+        nodes.masterGain.gain.value = state.masterVolume;
+
+        nodes.meterSplitter = ctx.createChannelSplitter(2);
+        nodes.analyserL = ctx.createAnalyser();
+        nodes.analyserR = ctx.createAnalyser();
+        nodes.analyserMix = ctx.createAnalyser();
+        nodes.analyserL.fftSize = 256;
+        nodes.analyserR.fftSize = 256;
+        nodes.analyserMix.fftSize = 128;
+
+        // Wire main processing chain
+        nodes.segmentGain.connect(nodes.eqLow);
+        nodes.eqLow.connect(nodes.eqMid);
+        nodes.eqMid.connect(nodes.eqHigh);
+        nodes.eqHigh.connect(nodes.shaper);
+        nodes.shaper.connect(nodes.toneLpf);
+
+        // Spatial branch
+        nodes.toneLpf.connect(nodes.airLpf);
+        nodes.airLpf.connect(nodes.panner);
+        nodes.panner.connect(nodes.wetSpatialGain);
+
+        // Dry bypass branch
+        nodes.toneLpf.connect(nodes.dryDirectGain);
+
+        // Merge into Haas widener
+        const postSpatialBus = ctx.createGain();
+        nodes.wetSpatialGain.connect(postSpatialBus);
+        nodes.dryDirectGain.connect(postSpatialBus);
+
+        postSpatialBus.connect(nodes.haasSplitter);
+        nodes.haasSplitter.connect(nodes.haasMerger, 0, 0);
+        nodes.haasSplitter.connect(nodes.haasRightDelay, 1);
+        nodes.haasRightDelay.connect(nodes.haasMerger, 0, 1);
+
+        // Reverb send
+        nodes.haasMerger.connect(nodes.reverbDry);
+        nodes.haasMerger.connect(nodes.reverbConvolver);
+        nodes.reverbConvolver.connect(nodes.reverbWet);
+
+        nodes.reverbDry.connect(nodes.masterGain);
+        nodes.reverbWet.connect(nodes.masterGain);
+
+        // Ping-pong delay send
+        nodes.haasMerger.connect(nodes.delayL);
+        nodes.delayL.connect(nodes.delayR);
+        nodes.delayR.connect(nodes.delayFbR);
+        nodes.delayFbR.connect(nodes.delayL);
+        nodes.delayL.connect(nodes.delayMerger, 0, 0);
+        nodes.delayR.connect(nodes.delayMerger, 0, 1);
+        nodes.delayMerger.connect(nodes.delayWet);
+        nodes.delayWet.connect(nodes.masterGain);
+
+        // Output & Analysers
+        nodes.masterGain.connect(ctx.destination);
+        nodes.masterGain.connect(nodes.analyserMix);
+        nodes.masterGain.connect(nodes.meterSplitter);
+        nodes.meterSplitter.connect(nodes.analyserL, 0);
+        nodes.meterSplitter.connect(nodes.analyserR, 1);
+
+        applyExtensionParams();
+      }
+
+      function applyExtensionParams() {
+        if (!state.audioCtx) return;
+        const now = state.audioCtx.currentTime;
+        nodes.eqLow.gain.setTargetAtTime(state.eqBass, now, 0.02);
+        nodes.eqMid.gain.setTargetAtTime(state.eqMid, now, 0.02);
+        nodes.eqHigh.gain.setTargetAtTime(state.eqTreble, now, 0.02);
+        nodes.toneLpf.frequency.setTargetAtTime(state.toneLpfHz, now, 0.02);
+        nodes.haasRightDelay.delayTime.setTargetAtTime(state.haasMs / 1000, now, 0.02);
+        nodes.masterGain.gain.setTargetAtTime(state.masterVolume, now, 0.02);
+
+        const revMix = state.reverbEnabled ? state.reverbMix : 0;
+        nodes.reverbWet.gain.setTargetAtTime(revMix, now, 0.03);
+        nodes.reverbDry.gain.setTargetAtTime(1 - revMix * 0.45, now, 0.03);
+
+        nodes.delayL.delayTime.setTargetAtTime(state.delayTime, now, 0.03);
+        nodes.delayR.delayTime.setTargetAtTime(state.delayTime, now, 0.03);
+        nodes.delayFbR.gain.setTargetAtTime(state.delayEnabled ? state.delayFeedback : 0, now, 0.03);
+        nodes.delayWet.gain.setTargetAtTime(state.delayEnabled ? state.delayMix : 0, now, 0.03);
+
+        nodes.dryDirectGain.gain.setTargetAtTime(state.bypass8D ? 1 : 0, now, 0.03);
+        nodes.wetSpatialGain.gain.setTargetAtTime(state.bypass8D ? 0 : 1, now, 0.03);
+        nodes.panner.distanceModel = state.distanceModel;
+      }
+
+      function updateBinauralEngine() {
+        if (!state.audioCtx) return;
+        const shouldRun = state.binauralEnabled && state.isPlaying;
+        if (shouldRun && !nodes.binOscL) {
+          const ctx = state.audioCtx;
+          nodes.binOscL = ctx.createOscillator();
+          nodes.binOscR = ctx.createOscillator();
+          const merger = ctx.createChannelMerger(2);
+          nodes.binGain = ctx.createGain();
+          nodes.binOscL.type = 'sine';
+          nodes.binOscR.type = 'sine';
+          nodes.binOscL.frequency.value = state.binauralCarrierHz;
+          nodes.binOscR.frequency.value = state.binauralCarrierHz + state.binauralBeatHz;
+          nodes.binGain.gain.value = state.binauralVol;
+          nodes.binOscL.connect(merger, 0, 0);
+          nodes.binOscR.connect(merger, 0, 1);
+          merger.connect(nodes.binGain);
+          nodes.binGain.connect(nodes.masterGain);
+          nodes.binOscL.start();
+          nodes.binOscR.start();
+        } else if (!shouldRun && nodes.binOscL) {
+          try { nodes.binOscL.stop(); } catch (_) {}
+          try { nodes.binOscR.stop(); } catch (_) {}
+          nodes.binOscL = null;
+          nodes.binOscR = null;
+          nodes.binGain = null;
+        } else if (shouldRun && nodes.binOscL) {
+          const now = state.audioCtx.currentTime;
+          nodes.binOscL.frequency.setTargetAtTime(state.binauralCarrierHz, now, 0.03);
+          nodes.binOscR.frequency.setTargetAtTime(state.binauralCarrierHz + state.binauralBeatHz, now, 0.03);
+          nodes.binGain.gain.setTargetAtTime(state.binauralVol, now, 0.03);
+        }
+      }
+
+      // =========================================================================
+      // BUILT-IN DEMO SYNTH TRACK GENERATOR (Real AudioBuffer via OfflineAudioContext)
+      // =========================================================================
+      async function generateDemoTrack(type) {
+        const sr = 44100;
+        const duration = 16;
+        const off = new OfflineAudioContext(2, sr * duration, sr);
+
+        if (type === 'synth') {
+          const chords = [
+            [220.0, 261.63, 329.63, 392.0], // Am7
+            [174.61, 220.0, 261.63, 329.63], // Fmaj7
+            [130.81, 196.0, 246.94, 329.63], // Cmaj7
+            [196.0, 246.94, 293.66, 392.0],  // G6
+          ];
+          chords.forEach((chord, ci) => {
+            const start = ci * 4;
+            chord.forEach((freq, fi) => {
+              const osc = off.createOscillator();
+              const osc2 = off.createOscillator();
+              const gain = off.createGain();
+              const filter = off.createBiquadFilter();
+              osc.type = 'sawtooth';
+              osc2.type = 'triangle';
+              osc.frequency.value = freq;
+              osc2.frequency.value = freq * 1.004;
+              filter.type = 'lowpass';
+              filter.frequency.setValueAtTime(600, start);
+              filter.frequency.linearRampToValueAtTime(2200, start + 2.0);
+              filter.frequency.linearRampToValueAtTime(750, start + 4.0);
+
+              gain.gain.setValueAtTime(0.001, start);
+              gain.gain.linearRampToValueAtTime(0.075, start + 0.6);
+              gain.gain.setValueAtTime(0.065, start + 3.2);
+              gain.gain.linearRampToValueAtTime(0.001, start + 4.0);
+
+              osc.connect(filter);
+              osc2.connect(filter);
+              filter.connect(gain);
+              gain.connect(off.destination);
+              osc.start(start);
+              osc2.start(start);
+              osc.stop(start + 4.05);
+              osc2.stop(start + 4.05);
+            });
+          });
+          // Sparkling melody notes
+          const melody = [523.25, 659.25, 783.99, 659.25, 587.33, 523.25, 440, 523.25];
+          for (let i = 0; i < 32; i++) {
+            const t = i * 0.5;
+            const osc = off.createOscillator();
+            const g = off.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = melody[i % melody.length] * (i >= 16 ? 1.122 : 1);
+            g.gain.setValueAtTime(0.001, t);
+            g.gain.linearRampToValueAtTime(0.08, t + 0.03);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
+            osc.connect(g);
+            g.connect(off.destination);
+            osc.start(t);
+            osc.stop(t + 0.48);
+          }
+        } else if (type === 'beat') {
+          const step = 0.25; // 120 BPM 8th notes
+          const bassNotes = [55, 55, 65.41, 73.42, 49, 49, 65.41, 55];
+          for (let i = 0; i < 64; i++) {
+            const t = i * step;
+            // Kick on 0, 2, 4, 6
+            if (i % 2 === 0) {
+              const osc = off.createOscillator();
+              const g = off.createGain();
+              osc.frequency.setValueAtTime(140, t);
+              osc.frequency.exponentialRampToValueAtTime(42, t + 0.12);
+              g.gain.setValueAtTime(0.35, t);
+              g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+              osc.connect(g);
+              g.connect(off.destination);
+              osc.start(t);
+              osc.stop(t + 0.24);
+            }
+            // Hi-hat on off-beats
+            if (i % 2 === 1) {
+              const buf = off.createBuffer(1, sr * 0.05, sr);
+              const d = buf.getChannelData(0);
+              for (let j = 0; j < d.length; j++) d[j] = (Math.random() * 2 - 1) * Math.exp(-j / (sr * 0.015));
+              const src = off.createBufferSource();
+              src.buffer = buf;
+              const hp = off.createBiquadFilter();
+              hp.type = 'highpass';
+              hp.frequency.value = 6500;
+              const g = off.createGain();
+              g.gain.value = 0.14;
+              src.connect(hp);
+              hp.connect(g);
+              g.connect(off.destination);
+              src.start(t);
+            }
+            // Synth bass pulse
+            const bOsc = off.createOscillator();
+            const bFilt = off.createBiquadFilter();
+            const bG = off.createGain();
+            bOsc.type = 'sawtooth';
+            bOsc.frequency.value = bassNotes[Math.floor(i / 8) % bassNotes.length] * (i % 4 === 3 ? 2 : 1);
+            bFilt.type = 'lowpass';
+            bFilt.frequency.setValueAtTime(1200, t);
+            bFilt.frequency.exponentialRampToValueAtTime(220, t + 0.2);
+            bG.gain.setValueAtTime(0.14, t);
+            bG.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+            bOsc.connect(bFilt);
+            bFilt.connect(bG);
+            bG.connect(off.destination);
+            bOsc.start(t);
+            bOsc.stop(t + 0.24);
+          }
+        } else {
+          // Acoustic arpeggio pluck
+          const scale = [196.0, 246.94, 293.66, 392.0, 493.88, 587.33, 493.88, 392.0];
+          for (let i = 0; i < 64; i++) {
+            const t = i * 0.25;
+            const shift = i >= 32 ? 1.122 : 1.0;
+            const osc = off.createOscillator();
+            const filt = off.createBiquadFilter();
+            const g = off.createGain();
+            osc.type = 'triangle';
+            osc.frequency.value = scale[i % scale.length] * shift;
+            filt.type = 'lowpass';
+            filt.frequency.setValueAtTime(3400, t);
+            filt.frequency.exponentialRampToValueAtTime(480, t + 0.35);
+            g.gain.setValueAtTime(0.001, t);
+            g.gain.linearRampToValueAtTime(0.22, t + 0.01);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
+            osc.connect(filt);
+            filt.connect(g);
+            g.connect(off.destination);
+            osc.start(t);
+            osc.stop(t + 0.45);
+          }
+        }
+
+        return await off.startRendering();
+      }
+
+      async function loadDemoTrack(type) {
+        stopPlayback();
+        const names = {
+          synth: 'Ambient 8D Synth',
+          beat: 'Electronic Pulse',
+          pluck: 'Acoustic Arpeggio',
+        };
+        state.trackName = names[type] || 'Demo Track';
+        el.trackNameDisplay.textContent = state.trackName;
+        const buffer = await generateDemoTrack(type);
+        setAudioBuffer(buffer);
+      }
+
+      function setAudioBuffer(buffer) {
+        state.audioBuffer = buffer;
+        state.duration = buffer.duration;
+        state.trimStart = 0;
+        state.trimEnd = Number(buffer.duration.toFixed(1));
+        state.playhead = 0;
+
+        el.trimStartSlider.max = buffer.duration.toFixed(1);
+        el.trimEndSlider.max = buffer.duration.toFixed(1);
+        el.trimStartSlider.value = 0;
+        el.trimEndSlider.value = buffer.duration.toFixed(1);
+        el.trimStartVal.textContent = '0.0s';
+        el.trimEndVal.textContent = `${buffer.duration.toFixed(1)}s`;
+
+        // Reset segments to full track 8D
+        state.segments = [
+          {
+            id: state.nextSegmentId++,
+            start: 0,
+            end: Number(buffer.duration.toFixed(2)),
+            mode: '8d',
+            angle: 0,
+            distance: state.distance,
+            gain: 1.0,
+            muted: false,
+          },
+        ];
+        renderSegmentsUI();
+        drawWaveform();
+        updateTimeDisplay();
+      }
+
+      // =========================================================================
+      // PLAYBACK CONTROL
+      // =========================================================================
+      function startPlayback(offsetOverride = null) {
+        if (!state.audioBuffer) return;
+        const ctx = ensureAudioContext();
+        if (nodes.source) {
+          try { nodes.source.stop(); } catch (_) {}
+          nodes.source.disconnect();
+          nodes.source = null;
+        }
+
+        let startOffset = offsetOverride !== null ? offsetOverride : state.playhead;
+        if (startOffset < state.trimStart || startOffset >= state.trimEnd - 0.05) {
+          startOffset = state.trimStart;
+        }
+
+        const src = ctx.createBufferSource();
+        src.buffer = state.audioBuffer;
+        src.playbackRate.value = state.playbackRate;
+        src.connect(nodes.segmentGain);
+
+        const remaining = Math.max(0.05, state.trimEnd - startOffset);
+        src.start(0, startOffset, remaining / state.playbackRate);
+
+        state.playStartCtxTime = ctx.currentTime;
+        state.playStartOffset = startOffset;
+        state.playhead = startOffset;
+        state.isPlaying = true;
+        nodes.source = src;
+
+        src.onended = () => {
+          if (nodes.source === src && state.isPlaying) {
+            if (state.loop) {
+              startPlayback(state.trimStart);
+            } else {
+              stopPlayback();
+            }
+          }
+        };
+
+        updatePlayButtonUI();
+        updateBinauralEngine();
+      }
+
+      function pausePlayback() {
+        if (!state.isPlaying) return;
+        if (state.audioCtx) {
+          const elapsed = (state.audioCtx.currentTime - state.playStartCtxTime) * state.playbackRate;
+          state.playhead = Math.min(state.trimEnd, state.playStartOffset + elapsed);
+        }
+        if (nodes.source) {
+          const old = nodes.source;
+          nodes.source = null;
+          try { old.stop(); } catch (_) {}
+          old.disconnect();
+        }
+        state.isPlaying = false;
+        updatePlayButtonUI();
+        updateBinauralEngine();
+      }
+
+      function stopPlayback() {
+        if (nodes.source) {
+          const old = nodes.source;
+          nodes.source = null;
+          try { old.stop(); } catch (_) {}
+          old.disconnect();
+        }
+        state.isPlaying = false;
+        state.playhead = state.trimStart;
+        updatePlayButtonUI();
+        updateBinauralEngine();
+        updateTimeDisplay();
+        drawWaveform();
+      }
+
+      function updatePlayButtonUI() {
+        el.playPauseText.textContent = state.isPlaying ? 'Pause' : 'Play';
+        el.playPauseIcon.setAttribute('data-lucide', state.isPlaying ? 'pause' : 'play');
+        lucide.createIcons({ icons: lucide.icons, nameAttr: 'data-lucide' });
+      }
+
+      function updateTimeDisplay() {
+        el.timeDisplay.textContent = `${formatTime(state.playhead)} / ${formatTime(state.duration)}`;
+      }
+
+      // =========================================================================
+      // SPATIAL POSITION CALCULATION (Supports 8D Motion + Segment L/R Overrides)
+      // =========================================================================
+      function findActiveSegment(timeSec) {
+        for (let i = 0; i < state.segments.length; i++) {
+          const seg = state.segments[i];
+          if (timeSec >= seg.start && timeSec <= seg.end + 0.001) {
+            return seg;
+          }
+        }
+        return null;
+      }
+
+      function computeSpatialAtTime(timeSec, dt) {
+        const seg = findActiveSegment(timeSec);
+        state.activeSegmentId = seg ? seg.id : null;
+
+        let targetAzimuth = state.azimuthDeg;
+        let targetDist = state.distance;
+        let targetElev = state.elevation;
+        let segGain = seg ? (seg.muted ? 0 : seg.gain) : 1.0;
+        let zoneLabel = '8D Orbit';
+
+        if (seg && seg.mode === 'left') {
+          targetAzimuth = -90;
+          targetDist = seg.distance;
+          targetElev = 0;
+          zoneLabel = 'Left Ear Lock';
+        } else if (seg && seg.mode === 'right') {
+          targetAzimuth = 90;
+          targetDist = seg.distance;
+          targetElev = 0;
+          zoneLabel = 'Right Ear Lock';
+        } else if (seg && seg.mode === 'center') {
+          targetAzimuth = 0;
+          targetDist = seg.distance;
+          targetElev = 0;
+          zoneLabel = 'Center Lock';
+        } else if (seg && seg.mode === 'custom') {
+          targetAzimuth = seg.angle;
+          targetDist = seg.distance;
+          targetElev = state.elevation;
+          zoneLabel = `Custom (${seg.angle}°)`;
+        } else {
+          // 8D Motion mode
+          if (state.isPlaying && state.motionMode !== 'manual') {
+            state.orbitPhase += dt * state.orbitSpeed * Math.PI * 2;
+          }
+          const p = state.orbitPhase;
+          if (state.motionMode === 'orbitCW') {
+            targetAzimuth = ((p * 180) / Math.PI) % 360;
+            if (targetAzimuth > 180) targetAzimuth -= 360;
+            zoneLabel = '8D Orbit CW';
+          } else if (state.motionMode === 'orbitCCW') {
+            targetAzimuth = ((-p * 180) / Math.PI) % 360;
+            if (targetAzimuth < -180) targetAzimuth += 360;
+            zoneLabel = '8D Orbit CCW';
+          } else if (state.motionMode === 'pendulum') {
+            targetAzimuth = Math.sin(p) * 95;
+            zoneLabel = 'L/R Swing';
+          } else if (state.motionMode === 'figure8') {
+            targetAzimuth = Math.sin(p) * 110;
+            targetDist = Math.max(0.6, state.distance * (0.65 + 0.45 * Math.cos(p * 2)));
+            zoneLabel = 'Figure-8';
+          } else if (state.motionMode === 'frontBack') {
+            const zOsc = Math.cos(p);
+            targetAzimuth = zOsc >= 0 ? 0 : 180;
+            targetDist = Math.max(0.5, state.distance * (0.4 + 0.7 * Math.abs(zOsc)));
+            zoneLabel = 'Front-Back';
+          } else if (state.motionMode === 'drift') {
+            targetAzimuth = Math.sin(p * 0.7) * 140 + Math.cos(p * 0.31) * 40;
+            targetDist = Math.max(0.5, state.distance * (0.7 + 0.35 * Math.sin(p * 0.53)));
+            targetElev = Math.sin(p * 0.41) * 3.0;
+            zoneLabel = '3D Drift';
+          } else {
+            targetAzimuth = state.azimuthDeg;
+            zoneLabel = 'Manual Position';
+          }
+        }
+
+        state.liveAzimuthDeg = targetAzimuth;
+        state.liveDistance = targetDist;
+        state.liveElevation = targetElev;
+
+        // Apply to Web Audio PannerNode
+        if (state.audioCtx && nodes.panner) {
+          const now = state.audioCtx.currentTime;
+          const tau = Math.max(0.01, state.glideMs / 1000 / 3);
+          const rad = (targetAzimuth * Math.PI) / 180;
+          // Web Audio coordinates: +X is Right, -X is Left, -Z is Front, +Z is Back, +Y is Up
+          const x = Math.sin(rad) * targetDist;
+          const z = -Math.cos(rad) * targetDist;
+          const y = targetElev;
+
+          if (nodes.panner.positionX) {
+            nodes.panner.positionX.setTargetAtTime(x, now, tau);
+            nodes.panner.positionY.setTargetAtTime(y, now, tau);
+            nodes.panner.positionZ.setTargetAtTime(z, now, tau);
+          } else {
+            nodes.panner.setPosition(x, y, z);
+          }
+
+          // Air absorption low-pass based on distance
+          const airFreq = state.airAbsorption
+            ? Math.max(1800, 20000 - Math.max(0, targetDist - 1.0) * 1550)
+            : 20000;
+          nodes.airLpf.frequency.setTargetAtTime(airFreq, now, 0.04);
+
+          // Segment gain
+          nodes.segmentGain.gain.setTargetAtTime(segGain, now, tau);
+        }
+
+        // Update readouts
+        el.radarAngleReadout.textContent = `${Math.round(targetAzimuth)}°`;
+        el.radarDistReadout.textContent = `${targetDist.toFixed(1)}m`;
+        el.radarElevReadout.textContent = `${targetElev.toFixed(1)}m`;
+        el.activeZoneBadge.textContent = state.bypass8D ? 'Bypassed (Dry)' : zoneLabel;
+      }
+
+      // =========================================================================
+      // RADAR VISUALIZER & DRAG INTERACTION
+      // =========================================================================
+      function resizeCanvasToDisplaySize(canvas) {
+        const rect = canvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(100, Math.floor(rect.width * dpr));
+        const h = Math.max(100, Math.floor(rect.height * dpr));
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w;
+          canvas.height = h;
+        }
+        return { w, h, dpr };
+      }
+
+      function drawRadar(levelEnergy = 0) {
+        const { w, h, dpr } = resizeCanvasToDisplaySize(el.radarCanvas);
+        const ctx = el.radarCanvas.getContext('2d');
+        ctx.clearRect(0, 0, w, h);
+
+        const cx = w / 2;
+        const cy = h / 2;
+        const maxR = Math.min(w, h) * 0.42;
+
+        // Subtle radial background glow
+        const bgGrad = ctx.createRadialGradient(cx, cy, 4, cx, cy, maxR * 1.15);
+        bgGrad.addColorStop(0, 'rgba(6, 182, 212, 0.12)');
+        bgGrad.addColorStop(0.6, 'rgba(15, 23, 42, 0.2)');
+        bgGrad.addColorStop(1, 'rgba(2, 6, 23, 0)');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Distance rings (3m, 6m, 9m, 12m)
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+        ctx.lineWidth = 1 * dpr;
+        [0.25, 0.5, 0.75, 1.0].forEach((f, idx) => {
+          ctx.beginPath();
+          ctx.arc(cx, cy, maxR * f, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = 'rgba(148, 163, 184, 0.45)';
+          ctx.font = `${10 * dpr}px JetBrains Mono, monospace`;
+          ctx.fillText(`${(idx + 1) * 3}m`, cx + 4 * dpr, cy - maxR * f + 11 * dpr);
+        });
+
+        // Crosshairs
+        ctx.beginPath();
+        ctx.moveTo(cx - maxR, cy);
+        ctx.lineTo(cx + maxR, cy);
+        ctx.moveTo(cx, cy - maxR);
+        ctx.lineTo(cx, cy + maxR);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+        ctx.stroke();
+
+        // Compass labels
+        ctx.font = `600 ${11 * dpr}px Inter, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillText('FRONT', cx, cy - maxR - 14 * dpr);
+        ctx.fillText('BACK', cx, cy + maxR + 14 * dpr);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillText('LEFT', cx - maxR - 18 * dpr, cy);
+        ctx.fillStyle = '#a78bfa';
+        ctx.fillText('RIGHT', cx + maxR + 20 * dpr, cy);
+
+        // Listener Head at Center
+        ctx.fillStyle = '#1e293b';
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 1.5 * dpr;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 13 * dpr, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        // Nose indicator pointing Front (Up)
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - 17 * dpr);
+        ctx.lineTo(cx - 4 * dpr, cy - 11 * dpr);
+        ctx.lineTo(cx + 4 * dpr, cy - 11 * dpr);
+        ctx.closePath();
+        ctx.fill();
+        // Ears
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(cx - 16 * dpr, cy - 4 * dpr, 3 * dpr, 8 * dpr);
+        ctx.fillStyle = '#a78bfa';
+        ctx.fillRect(cx + 13 * dpr, cy - 4 * dpr, 3 * dpr, 8 * dpr);
+
+        // Sound Orb Position
+        const rad = (state.liveAzimuthDeg * Math.PI) / 180;
+        const normDist = Math.min(1, Math.max(0.05, state.liveDistance / 12));
+        const ox = cx + Math.sin(rad) * normDist * maxR;
+        const oy = cy - Math.cos(rad) * normDist * maxR;
+
+        // Trail
+        if (state.isPlaying) {
+          state.orbitTrail.push({ x: ox, y: oy });
+          if (state.orbitTrail.length > 36) state.orbitTrail.shift();
+        }
+        if (state.orbitTrail.length > 1) {
+          for (let i = 1; i < state.orbitTrail.length; i++) {
+            const alpha = (i / state.orbitTrail.length) * 0.55;
+            ctx.strokeStyle = `rgba(56, 189, 248, ${alpha})`;
+            ctx.lineWidth = (1.5 + (i / state.orbitTrail.length) * 2.5) * dpr;
+            ctx.beginPath();
+            ctx.moveTo(state.orbitTrail[i - 1].x, state.orbitTrail[i - 1].y);
+            ctx.lineTo(state.orbitTrail[i].x, state.orbitTrail[i].y);
+            ctx.stroke();
+          }
+        }
+
+        // Line from listener to orb
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+        ctx.setLineDash([4 * dpr, 4 * dpr]);
+        ctx.lineWidth = 1.2 * dpr;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(ox, oy);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Audio-reactive pulse ring
+        const pulseR = (14 + levelEnergy * 24) * dpr;
+        const orbColor = state.liveAzimuthDeg < -15 ? '#06b6d4' : state.liveAzimuthDeg > 15 ? '#8b5cf6' : '#10b981';
+        ctx.strokeStyle = orbColor + '66';
+        ctx.lineWidth = 2 * dpr;
+        ctx.beginPath();
+        ctx.arc(ox, oy, pulseR, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Main Orb
+        const elevScale = 1 + (state.liveElevation / 5) * 0.25;
+        const orbR = 11 * dpr * elevScale;
+        const orbGrad = ctx.createRadialGradient(ox - 2 * dpr, oy - 2 * dpr, 2, ox, oy, orbR);
+        orbGrad.addColorStop(0, '#ffffff');
+        orbGrad.addColorStop(0.45, orbColor);
+        orbGrad.addColorStop(1, '#0f172a');
+        ctx.fillStyle = orbGrad;
+        ctx.beginPath();
+        ctx.arc(ox, oy, orbR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.5 * dpr;
+        ctx.stroke();
+      }
+
+      let isDraggingRadar = false;
+      function handleRadarPointer(e) {
+        const rect = el.radarCanvas.getBoundingClientRect();
+        const px = (e.clientX ?? e.touches?.[0]?.clientX) - rect.left;
+        const py = (e.clientY ?? e.touches?.[0]?.clientY) - rect.top;
+        const cx = rect.width / 2;
+        const cy = rect.height / 2;
+        const maxR = Math.min(rect.width, rect.height) * 0.42;
+
+        const dx = px - cx;
+        const dy = py - cy;
+        const distPx = Math.hypot(dx, dy);
+        const distMeters = Math.min(12, Math.max(0.2, (distPx / maxR) * 12));
+        // Angle: 0 is UP (-dy), +90 is RIGHT (+dx), -90 is LEFT (-dx)
+        const deg = Math.round((Math.atan2(dx, -dy) * 180) / Math.PI);
+
+        setMotionMode('manual');
+        state.azimuthDeg = deg;
+        state.distance = Number(distMeters.toFixed(1));
+        el.azimuthSlider.value = deg;
+        el.azimuthVal.textContent = angleLabel(deg);
+        el.distanceSlider.value = state.distance;
+        el.distanceVal.textContent = `${state.distance.toFixed(1)} m`;
+        state.orbitTrail = [];
+        computeSpatialAtTime(state.playhead, 0);
+        drawRadar(0.2);
+      }
+
+      el.radarCanvas.addEventListener('pointerdown', (e) => {
+        isDraggingRadar = true;
+        el.radarCanvas.setPointerCapture(e.pointerId);
+        handleRadarPointer(e);
+      });
+      el.radarCanvas.addEventListener('pointermove', (e) => {
+        if (isDraggingRadar) handleRadarPointer(e);
+      });
+      el.radarCanvas.addEventListener('pointerup', () => { isDraggingRadar = false; });
+      el.radarCanvas.addEventListener('pointercancel', () => { isDraggingRadar = false; });
+
+      // =========================================================================
+      // WAVEFORM TIMELINE & SEGMENT SPLITTER UI
+      // =========================================================================
+      const modeColors = {
+        left: { fill: 'rgba(6, 182, 212, 0.24)', border: '#06b6d4', badge: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40', label: 'LEFT' },
+        right: { fill: 'rgba(139, 92, 246, 0.24)', border: '#8b5cf6', badge: 'bg-violet-500/20 text-violet-300 border-violet-500/40', label: 'RIGHT' },
+        '8d': { fill: 'rgba(16, 185, 129, 0.20)', border: '#10b981', badge: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40', label: '8D' },
+        center: { fill: 'rgba(245, 158, 11, 0.20)', border: '#f59e0b', badge: 'bg-amber-500/20 text-amber-300 border-amber-500/40', label: 'CENTER' },
+        custom: { fill: 'rgba(244, 63, 94, 0.20)', border: '#f43f5e', badge: 'bg-rose-500/20 text-rose-300 border-rose-500/40', label: 'CUSTOM' },
+      };
+
+      function drawWaveform() {
+        const { w, h, dpr } = resizeCanvasToDisplaySize(el.waveformCanvas);
+        const ctx = el.waveformCanvas.getContext('2d');
+        ctx.clearRect(0, 0, w, h);
+
+        const dur = Math.max(0.1, state.duration);
+
+        // Draw segment colored zones
+        state.segments.forEach((seg) => {
+          const x1 = (seg.start / dur) * w;
+          const x2 = (seg.end / dur) * w;
+          const c = modeColors[seg.mode] || modeColors['8d'];
+          ctx.fillStyle = seg.muted ? 'rgba(51, 65, 85, 0.25)' : c.fill;
+          ctx.fillRect(x1, 0, Math.max(2, x2 - x1), h);
+
+          // Segment divider & label
+          ctx.strokeStyle = c.border;
+          ctx.lineWidth = 1.5 * dpr;
+          ctx.beginPath();
+          ctx.moveTo(x1, 0);
+          ctx.lineTo(x1, h);
+          ctx.stroke();
+
+          if (x2 - x1 > 34 * dpr) {
+            ctx.fillStyle = c.border;
+            ctx.font = `700 ${10 * dpr}px JetBrains Mono, monospace`;
+            ctx.fillText(seg.muted ? 'MUTED' : c.label, x1 + 6 * dpr, h - 8 * dpr);
+          }
+        });
+
+        // Draw actual audio waveform peaks
+        if (state.audioBuffer) {
+          const chData = state.audioBuffer.getChannelData(0);
+          const step = Math.max(1, Math.floor(chData.length / (w / dpr)));
+          const midY = h / 2;
+          ctx.fillStyle = 'rgba(226, 232, 240, 0.65)';
+          const barCount = Math.floor(w / (2 * dpr));
+          for (let i = 0; i < barCount; i++) {
+            const idx = Math.floor((i / barCount) * chData.length);
+            let peak = 0;
+            for (let j = 0; j < step && idx + j < chData.length; j += Math.max(1, Math.floor(step / 12))) {
+              const v = Math.abs(chData[idx + j]);
+              if (v > peak) peak = v;
+            }
+            const barH = Math.max(2 * dpr, peak * (h * 0.72));
+            ctx.fillRect(i * 2 * dpr, midY - barH / 2, 1.3 * dpr, barH);
+          }
+        }
+
+        // Dim trimmed-out regions
+        const trimX1 = (state.trimStart / dur) * w;
+        const trimX2 = (state.trimEnd / dur) * w;
+        ctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
+        ctx.fillRect(0, 0, trimX1, h);
+        ctx.fillRect(trimX2, 0, w - trimX2, h);
+
+        // Trim boundary markers
+        ctx.strokeStyle = '#f8fafc';
+        ctx.lineWidth = 2 * dpr;
+        ctx.beginPath();
+        ctx.moveTo(trimX1, 0);
+        ctx.lineTo(trimX1, h);
+        ctx.moveTo(trimX2, 0);
+        ctx.lineTo(trimX2, h);
+        ctx.stroke();
+
+        // Playhead
+        const px = (state.playhead / dur) * w;
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2.5 * dpr;
+        ctx.beginPath();
+        ctx.moveTo(px, 0);
+        ctx.lineTo(px, h);
+        ctx.stroke();
+
+        // Playhead triangle handle
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.moveTo(px, 10 * dpr);
+        ctx.lineTo(px - 6 * dpr, 0);
+        ctx.lineTo(px + 6 * dpr, 0);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      el.waveformCanvas.addEventListener('click', (e) => {
+        const rect = el.waveformCanvas.getBoundingClientRect();
+        const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+        const targetSec = ratio * state.duration;
+        state.playhead = Math.min(state.trimEnd, Math.max(state.trimStart, targetSec));
+        if (state.isPlaying) {
+          startPlayback(state.playhead);
+        } else {
+          computeSpatialAtTime(state.playhead, 0);
+          updateTimeDisplay();
+          drawWaveform();
+          drawRadar(0);
+        }
+      });
+
+      function renderSegmentsUI() {
+        state.segments.sort((a, b) => a.start - b.start);
+        el.segmentCount.textContent = String(state.segments.length);
+        el.segmentsList.innerHTML = '';
+
+        state.segments.forEach((seg, idx) => {
+          const c = modeColors[seg.mode] || modeColors['8d'];
+          const isActive = state.activeSegmentId === seg.id && state.isPlaying;
+          const card = document.createElement('div');
+          card.className = `rounded-xl p-3 bg-slate-900/80 border transition space-y-2.5 ${isActive ? 'border-cyan-400 shadow-md shadow-cyan-500/20' : 'border-slate-800'}`;
+
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold border ${c.badge}">Part ${idx + 1} &bull; ${c.label}</span>
+              </div>
+              <div class="flex items-center gap-1">
+                <button type="button" data-action="preview" data-id="${seg.id}" title="Play this part" class="p-1 rounded bg-slate-800 hover:bg-cyan-500/20 text-cyan-300 transition">
+                  <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                </button>
+                <button type="button" data-action="mute" data-id="${seg.id}" title="Mute part" class="p-1 rounded ${seg.muted ? 'bg-rose-500/25 text-rose-300' : 'bg-slate-800 text-slate-400 hover:text-slate-200'} transition">
+                  <i data-lucide="${seg.muted ? 'volume-x' : 'volume-2'}" class="w-3.5 h-3.5"></i>
+                </button>
+                ${state.segments.length > 1 ? `
+                <button type="button" data-action="delete" data-id="${seg.id}" title="Remove part" class="p-1 rounded bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 transition">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>` : ''}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <label class="block text-[10px] text-slate-400">
+                Start (s)
+                <input type="number" step="0.1" min="0" max="${state.duration.toFixed(1)}" value="${seg.start.toFixed(1)}" data-field="start" data-id="${seg.id}" class="seg-input mt-0.5 w-full bg-slate-950 border border-slate-700 rounded-md px-2 py-1 text-xs font-mono-num text-slate-100" />
+              </label>
+              <label class="block text-[10px] text-slate-400">
+                End (s)
+                <input type="number" step="0.1" min="0" max="${state.duration.toFixed(1)}" value="${seg.end.toFixed(1)}" data-field="end" data-id="${seg.id}" class="seg-input mt-0.5 w-full bg-slate-950 border border-slate-700 rounded-md px-2 py-1 text-xs font-mono-num text-slate-100" />
+              </label>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <label class="block text-[10px] text-slate-400">
+                Ear / Side Routing
+                <select data-field="mode" data-id="${seg.id}" class="seg-input mt-0.5 w-full bg-slate-950 border border-slate-700 rounded-md px-2 py-1 text-xs text-slate-100">
+                  <option value="left" ${seg.mode === 'left' ? 'selected' : ''}>Left Ear Only</option>
+                  <option value="right" ${seg.mode === 'right' ? 'selected' : ''}>Right Ear Only</option>
+                  <option value="8d" ${seg.mode === '8d' ? 'selected' : ''}>8D Spatial Orbit</option>
+                  <option value="center" ${seg.mode === 'center' ? 'selected' : ''}>Center Front</option>
+                  <option value="custom" ${seg.mode === 'custom' ? 'selected' : ''}>Custom Angle</option>
+                </select>
+              </label>
+              <label class="block text-[10px] text-slate-400">
+                Distance (${seg.distance.toFixed(1)}m)
+                <input type="range" min="0.2" max="12" step="0.2" value="${seg.distance}" data-field="distance" data-id="${seg.id}" class="seg-input mt-2 w-full" />
+              </label>
+            </div>
+
+            ${seg.mode === 'custom' ? `
+            <label class="block text-[10px] text-slate-400">
+              Custom Side Angle (${seg.angle}°)
+              <input type="range" min="-180" max="180" step="5" value="${seg.angle}" data-field="angle" data-id="${seg.id}" class="seg-input mt-1 w-full" />
+            </label>` : ''}
+
+            <label class="block text-[10px] text-slate-400">
+              Part Volume (${Math.round(seg.gain * 100)}%)
+              <input type="range" min="0" max="1.5" step="0.05" value="${seg.gain}" data-field="gain" data-id="${seg.id}" class="seg-input mt-1 w-full" />
+            </label>
+          `;
+          el.segmentsList.appendChild(card);
+        });
+        lucide.createIcons({ icons: lucide.icons, nameAttr: 'data-lucide' });
+        drawWaveform();
+      }
+
+      el.segmentsList.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const id = Number(btn.dataset.id);
+        const action = btn.dataset.action;
+        const seg = state.segments.find((s) => s.id === id);
+        if (!seg) return;
+
+        if (action === 'preview') {
+          state.playhead = seg.start;
+          startPlayback(seg.start);
+        } else if (action === 'mute') {
+          seg.muted = !seg.muted;
+          renderSegmentsUI();
+        } else if (action === 'delete') {
+          if (state.segments.length <= 1) return;
+          state.segments = state.segments.filter((s) => s.id !== id);
+          renderSegmentsUI();
+        }
+      });
+
+      el.segmentsList.addEventListener('input', (e) => {
+        const inp = e.target.closest('.seg-input');
+        if (!inp) return;
+        const id = Number(inp.dataset.id);
+        const field = inp.dataset.field;
+        const seg = state.segments.find((s) => s.id === id);
+        if (!seg) return;
+
+        if (field === 'mode') {
+          seg.mode = inp.value;
+          renderSegmentsUI();
+        } else if (field === 'start' || field === 'end') {
+          const val = Math.min(state.duration, Math.max(0, parseFloat(inp.value) || 0));
+          seg[field] = val;
+          drawWaveform();
+        } else if (field === 'distance' || field === 'angle' || field === 'gain') {
+          seg[field] = parseFloat(inp.value);
+          const lbl = inp.parentElement;
+          if (field === 'distance') lbl.childNodes[0].textContent = `Distance (${seg.distance.toFixed(1)}m)`;
+          if (field === 'angle') lbl.childNodes[0].textContent = `Custom Side Angle (${seg.angle}°)`;
+          if (field === 'gain') lbl.childNodes[0].textContent = `Part Volume (${Math.round(seg.gain * 100)}%)`;
+        }
+      });
+
+      // Split at playhead
+      el.splitAtPlayheadBtn.addEventListener('click', () => {
+        const t = Number(state.playhead.toFixed(2));
+        const target = state.segments.find((s) => t > s.start + 0.2 && t < s.end - 0.2);
+        if (!target) {
+          showToast('Move playhead inside a segment to split it.', 'warn');
+          return;
+        }
+        const origEnd = target.end;
+        target.end = t;
+        const nextMode = target.mode === 'left' ? 'right' : 'left';
+        state.segments.push({
+          id: state.nextSegmentId++,
+          start: t,
+          end: origEnd,
+          mode: nextMode,
+          angle: nextMode === 'right' ? 90 : -90,
+          distance: 1.8,
+          gain: 1.0,
+          muted: false,
+        });
+        renderSegmentsUI();
+        showToast(`Split at ${t.toFixed(1)}s — new part routed to ${nextMode.toUpperCase()} ear!`, 'success');
+      });
+
+      // Auto alternate L/R every 4 seconds
+      el.autoAlternateLRBtn.addEventListener('click', () => {
+        const chunk = 4.0;
+        const list = [];
+        let cur = state.trimStart;
+        let idx = 0;
+        while (cur < state.trimEnd - 0.1) {
+          const end = Math.min(state.trimEnd, Number((cur + chunk).toFixed(2)));
+          list.push({
+            id: state.nextSegmentId++,
+            start: Number(cur.toFixed(2)),
+            end,
+            mode: idx % 2 === 0 ? 'left' : 'right',
+            angle: idx % 2 === 0 ? -90 : 90,
+            distance: 1.5,
+            gain: 1.0,
+            muted: false,
+          });
+          cur = end;
+          idx++;
+        }
+        state.segments = list;
+        renderSegmentsUI();
+        showToast('Track split into alternating Left & Right ear parts!', 'success');
+      });
+
+      // 50% Left / 50% Right
+      el.halfLRBtn.addEventListener('click', () => {
+        const mid = Number(((state.trimStart + state.trimEnd) / 2).toFixed(2));
+        state.segments = [
+          { id: state.nextSegmentId++, start: state.trimStart, end: mid, mode: 'left', angle: -90, distance: 1.5, gain: 1.0, muted: false },
+          { id: state.nextSegmentId++, start: mid, end: state.trimEnd, mode: 'right', angle: 90, distance: 1.5, gain: 1.0, muted: false },
+        ];
+        renderSegmentsUI();
+        showToast('First half routed to Left ear, second half to Right ear!', 'success');
+      });
+
+      // Reset full 8D
+      el.resetSegmentsBtn.addEventListener('click', () => {
+        state.segments = [
+          { id: state.nextSegmentId++, start: state.trimStart, end: state.trimEnd, mode: '8d', angle: 0, distance: state.distance, gain: 1.0, muted: false },
+        ];
+        renderSegmentsUI();
+        showToast('Reset to full-track 8D Spatial Orbit.', 'info');
+      });
+
+      // Add custom part
+      el.addSegmentBtn.addEventListener('click', () => {
+        const start = Number(state.playhead.toFixed(1));
+        const end = Math.min(state.duration, Number((start + 3).toFixed(1)));
+        state.segments.push({
+          id: state.nextSegmentId++,
+          start,
+          end: end <= start ? state.duration : end,
+          mode: 'right',
+          angle: 90,
+          distance: 1.6,
+          gain: 1.0,
+          muted: false,
+        });
+        renderSegmentsUI();
+      });
+
+      // =========================================================================
+      // WAV OFFLINE EXPORT (Renders Trimmed Audio + L/R Segments + 8D + FX!)
+      // =========================================================================
+      function audioBufferToWavBlob(buffer) {
+        const numCh = buffer.numberOfChannels;
+        const sr = buffer.sampleRate;
+        const len = buffer.length * numCh * 2;
+        const arrayBuf = new ArrayBuffer(44 + len);
+        const view = new DataView(arrayBuf);
+        const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+
+        writeStr(0, 'RIFF');
+        view.setUint32(4, 36 + len, true);
+        writeStr(8, 'WAVE');
+        writeStr(12, 'fmt ');
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, numCh, true);
+        view.setUint32(24, sr, true);
+        view.setUint32(28, sr * numCh * 2, true);
+        view.setUint16(32, numCh * 2, true);
+        view.setUint16(34, 16, true);
+        writeStr(36, 'data');
+        view.setUint32(40, len, true);
+
+        const channels = [];
+        for (let c = 0; c < numCh; c++) channels.push(buffer.getChannelData(c));
+        let offset = 44;
+        for (let i = 0; i < buffer.length; i++) {
+          for (let c = 0; c < numCh; c++) {
+            const sample = Math.max(-1, Math.min(1, channels[c][i]));
+            view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7fff, true);
+            offset += 2;
+          }
+        }
+        return new Blob([arrayBuf], { type: 'audio/wav' });
+      }
+
+      el.exportWavBtn.addEventListener('click', async () => {
+        if (!state.audioBuffer) return;
+        el.exportWavBtn.disabled = true;
+        el.exportWavLabel.textContent = 'Rendering...';
+        try {
+          const trimDur = Math.max(0.2, state.trimEnd - state.trimStart);
+          const outDur = trimDur / state.playbackRate;
+          const sr = state.audioBuffer.sampleRate;
+          const off = new OfflineAudioContext(2, Math.ceil(outDur * sr), sr);
+
+          const src = off.createBufferSource();
+          src.buffer = state.audioBuffer;
+          src.playbackRate.value = state.playbackRate;
+
+          const segGain = off.createGain();
+          const eqLow = off.createBiquadFilter(); eqLow.type = 'lowshelf'; eqLow.frequency.value = 120; eqLow.gain.value = state.eqBass;
+          const eqMid = off.createBiquadFilter(); eqMid.type = 'peaking'; eqMid.frequency.value = 1000; eqMid.gain.value = state.eqMid;
+          const eqHigh = off.createBiquadFilter(); eqHigh.type = 'highshelf'; eqHigh.frequency.value = 6000; eqHigh.gain.value = state.eqTreble;
+          const toneLpf = off.createBiquadFilter(); toneLpf.type = 'lowpass'; toneLpf.frequency.value = state.toneLpfHz;
+
+          const panner = off.createPanner();
+          panner.panningModel = 'HRTF';
+          panner.distanceModel = state.distanceModel;
+          panner.refDistance = 1.0;
+          panner.maxDistance = 20.0;
+          panner.rolloffFactor = 1.15;
+
+          const master = off.createGain();
+          master.gain.value = state.masterVolume;
+
+          // Automate spatial trajectory at 25 steps/sec
+          const stepSec = 0.04;
+          let phase = 0;
+          for (let t = 0; t <= outDur; t += stepSec) {
+            const trackT = state.trimStart + t * state.playbackRate;
+            const seg = findActiveSegment(trackT);
+            let az = state.azimuthDeg;
+            let dist = state.distance;
+            let elev = state.elevation;
+            let gVal = seg ? (seg.muted ? 0 : seg.gain) : 1.0;
+
+            if (seg && seg.mode === 'left') { az = -90; dist = seg.distance; elev = 0; }
+            else if (seg && seg.mode === 'right') { az = 90; dist = seg.distance; elev = 0; }
+            else if (seg && seg.mode === 'center') { az = 0; dist = seg.distance; elev = 0; }
+            else if (seg && seg.mode === 'custom') { az = seg.angle; dist = seg.distance; }
+            else if (state.motionMode !== 'manual') {
+              phase += stepSec * state.orbitSpeed * Math.PI * 2;
+              if (state.motionMode === 'orbitCW') az = ((phase * 180) / Math.PI) % 360;
+              else if (state.motionMode === 'orbitCCW') az = ((-phase * 180) / Math.PI) % 360;
+              else if (state.motionMode === 'pendulum') az = Math.sin(phase) * 95;
+              else if (state.motionMode === 'figure8') { az = Math.sin(phase) * 110; dist = Math.max(0.6, state.distance * (0.65 + 0.45 * Math.cos(phase * 2))); }
+              else if (state.motionMode === 'frontBack') { const zO = Math.cos(phase); az = zO >= 0 ? 0 : 180; dist = Math.max(0.5, state.distance * (0.4 + 0.7 * Math.abs(zO))); }
+              else if (state.motionMode === 'drift') { az = Math.sin(phase * 0.7) * 140; elev = Math.sin(phase * 0.41) * 3.0; }
+            }
+
+            const rad = (az * Math.PI) / 180;
+            const x = Math.sin(rad) * dist;
+            const z = -Math.cos(rad) * dist;
+            if (panner.positionX) {
+              panner.positionX.setValueAtTime(x, t);
+              panner.positionY.setValueAtTime(elev, t);
+              panner.positionZ.setValueAtTime(z, t);
+            }
+            segGain.gain.setValueAtTime(gVal, t);
+          }
+
+          src.connect(segGain);
+          segGain.connect(eqLow);
+          eqLow.connect(eqMid);
+          eqMid.connect(eqHigh);
+          eqHigh.connect(toneLpf);
+
+          const postBus = off.createGain();
+          if (state.bypass8D) {
+            toneLpf.connect(postBus);
+          } else {
+            toneLpf.connect(panner);
+            panner.connect(postBus);
+          }
+
+          if (state.reverbEnabled && state.reverbMix > 0) {
+            const conv = off.createConvolver();
+            conv.buffer = createImpulseResponse(off, state.reverbRoom, state.reverbDecay);
+            const wet = off.createGain(); wet.gain.value = state.reverbMix;
+            const dry = off.createGain(); dry.gain.value = 1 - state.reverbMix * 0.45;
+            postBus.connect(dry); dry.connect(master);
+            postBus.connect(conv); conv.connect(wet); wet.connect(master);
+          } else {
+            postBus.connect(master);
+          }
+
+          master.connect(off.destination);
+          src.start(0, state.trimStart, trimDur);
+
+          const rendered = await off.startRendering();
+          const blob = audioBufferToWavBlob(rendered);
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `${state.trackName.replace(/[^a-z0-9_-]/gi, '_')}_8D.wav`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+          showToast('8D WAV exported successfully!', 'success');
+        } catch (err) {
+          showToast('Export failed: ' + err.message, 'error');
+        } finally {
+          el.exportWavBtn.disabled = false;
+          el.exportWavLabel.textContent = 'Export WAV';
+        }
+      });
+
+      // =========================================================================
+      // MAIN ANIMATION LOOP (Playhead, 8D Motion, VU Meters, Spectrum, Radar)
+      // =========================================================================
+      const freqDataL = new Uint8Array(128);
+      const freqDataR = new Uint8Array(128);
+      const spectrumData = new Uint8Array(64);
+
+      function animLoop(ts) {
+        const dt = state.lastAnimTime ? Math.min(0.1, (ts - state.lastAnimTime) / 1000) : 0.016;
+        state.lastAnimTime = ts;
+
+        if (state.isPlaying && state.audioCtx) {
+          const elapsed = (state.audioCtx.currentTime - state.playStartCtxTime) * state.playbackRate;
+          state.playhead = Math.min(state.trimEnd, state.playStartOffset + elapsed);
+          updateTimeDisplay();
+        }
+
+        computeSpatialAtTime(state.playhead, dt);
+
+        // Compute L/R VU meters & mini spectrum
+        let avgEnergy = 0;
+        if (state.isPlaying && nodes.analyserL && nodes.analyserR) {
+          nodes.analyserL.getByteTimeDomainData(freqDataL);
+          nodes.analyserR.getByteTimeDomainData(freqDataR);
+          let sumL = 0, sumR = 0;
+          for (let i = 0; i < freqDataL.length; i++) {
+            const vL = (freqDataL[i] - 128) / 128;
+            const vR = (freqDataR[i] - 128) / 128;
+            sumL += vL * vL;
+            sumR += vR * vR;
+          }
+          const rmsL = Math.min(1, Math.sqrt(sumL / freqDataL.length) * 2.8);
+          const rmsR = Math.min(1, Math.sqrt(sumR / freqDataR.length) * 2.8);
+          avgEnergy = (rmsL + rmsR) / 2;
+          el.meterLeftBar.style.width = `${Math.round(rmsL * 100)}%`;
+          el.meterRightBar.style.width = `${Math.round(rmsR * 100)}%`;
+
+          // Mini spectrum
+          nodes.analyserMix.getByteFrequencyData(spectrumData);
+          const sCtx = el.miniSpectrumCanvas.getContext('2d');
+          const sw = el.miniSpectrumCanvas.width;
+          const sh = el.miniSpectrumCanvas.height;
+          sCtx.clearRect(0, 0, sw, sh);
+          const bars = 16;
+          const bw = sw / bars;
+          for (let i = 0; i < bars; i++) {
+            const val = spectrumData[i * 2] / 255;
+            const bh = Math.max(2, val * sh);
+            sCtx.fillStyle = i < 8 ? '#38bdf8' : '#a78bfa';
+            sCtx.fillRect(i * bw + 1, sh - bh, bw - 2, bh);
+          }
+        } else {
+          el.meterLeftBar.style.width = '0%';
+          el.meterRightBar.style.width = '0%';
+        }
+
+        drawRadar(avgEnergy);
+        if (state.isPlaying) {
+          drawWaveform();
+        }
+        requestAnimationFrame(animLoop);
+      }
+
+      // =========================================================================
+      // UI EVENT BINDINGS
+      // =========================================================================
+      function setMotionMode(mode) {
+        state.motionMode = mode;
+        document.querySelectorAll('.motion-btn').forEach((btn) => {
+          const active = btn.dataset.motion === mode;
+          btn.className = active
+            ? 'motion-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-cyan-500 text-slate-950 transition'
+            : 'motion-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 transition';
+        });
+      }
+
+      el.playPauseBtn.addEventListener('click', () => {
+        if (state.isPlaying) pausePlayback();
+        else startPlayback();
+      });
+
+      el.stopBtn.addEventListener('click', stopPlayback);
+
+      el.loopBtn.addEventListener('click', () => {
+        state.loop = !state.loop;
+        el.loopBtn.className = state.loop
+          ? 'inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/40 transition'
+          : 'inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-400 border border-slate-700 transition';
+      });
+
+      el.bypassBtn.addEventListener('click', () => {
+        state.bypass8D = !state.bypass8D;
+        el.bypassLabel.textContent = state.bypass8D ? '8D: OFF' : '8D: ON';
+        el.bypassBtn.className = state.bypass8D
+          ? 'inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/40 transition'
+          : 'inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition';
+        applyExtensionParams();
+      });
+
+      el.audioFileInput.addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          stopPlayback();
+          const ctx = ensureAudioContext();
+          const arrayBuf = await file.arrayBuffer();
+          const decoded = await ctx.decodeAudioData(arrayBuf);
+          state.trackName = file.name.replace(/\.[^.]+$/, '');
+          el.trackNameDisplay.textContent = state.trackName;
+          setAudioBuffer(decoded);
+          showToast(`Loaded "${file.name}" (${decoded.duration.toFixed(1)}s)`, 'success');
+        } catch (err) {
+          showToast('Could not decode audio file. Try MP3, WAV, or OGG.', 'error');
+        }
+      });
+
+      el.demoTrackSelect.addEventListener('change', (e) => {
+        loadDemoTrack(e.target.value);
+      });
+
+      el.masterVolSlider.addEventListener('input', (e) => {
+        state.masterVolume = parseFloat(e.target.value);
+        el.masterVolVal.textContent = `${Math.round(state.masterVolume * 100)}%`;
+        applyExtensionParams();
+      });
+
+      el.speedSlider.addEventListener('input', (e) => {
+        const wasPlaying = state.isPlaying;
+        if (wasPlaying) pausePlayback();
+        state.playbackRate = parseFloat(e.target.value);
+        el.speedVal.textContent = `${state.playbackRate.toFixed(2)}x`;
+        if (wasPlaying) startPlayback(state.playhead);
+      });
+
+      el.azimuthSlider.addEventListener('input', (e) => {
+        setMotionMode('manual');
+        state.azimuthDeg = parseFloat(e.target.value);
+        el.azimuthVal.textContent = angleLabel(state.azimuthDeg);
+        computeSpatialAtTime(state.playhead, 0);
+      });
+
+      el.distanceSlider.addEventListener('input', (e) => {
+        state.distance = parseFloat(e.target.value);
+        el.distanceVal.textContent = `${state.distance.toFixed(1)} m`;
+        computeSpatialAtTime(state.playhead, 0);
+      });
+
+      el.elevationSlider.addEventListener('input', (e) => {
+        state.elevation = parseFloat(e.target.value);
+        el.elevationVal.textContent = `${state.elevation.toFixed(1)} m`;
+        computeSpatialAtTime(state.playhead, 0);
+      });
+
+      el.orbitSpeedSlider.addEventListener('input', (e) => {
+        state.orbitSpeed = parseFloat(e.target.value);
+        const period = (1 / state.orbitSpeed).toFixed(1);
+        el.orbitSpeedVal.textContent = `${state.orbitSpeed.toFixed(2)} Hz (${period}s)`;
+      });
+
+      el.airAbsorptionToggle.addEventListener('change', (e) => {
+        state.airAbsorption = e.target.checked;
+      });
+
+      el.distanceModelSelect.addEventListener('change', (e) => {
+        state.distanceModel = e.target.value;
+        applyExtensionParams();
+      });
+
+      document.querySelectorAll('.motion-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          setMotionMode(btn.dataset.motion);
+          state.orbitTrail = [];
+        });
+      });
+
+      document.querySelectorAll('.snap-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const ang = parseFloat(btn.dataset.snapAngle);
+          setMotionMode('manual');
+          state.azimuthDeg = ang;
+          el.azimuthSlider.value = ang;
+          el.azimuthVal.textContent = angleLabel(ang);
+          state.orbitTrail = [];
+          computeSpatialAtTime(state.playhead, 0);
+        });
+      });
+
+      // Trim sliders
+      el.trimStartSlider.addEventListener('input', (e) => {
+        const v = parseFloat(e.target.value);
+        state.trimStart = Math.min(v, state.trimEnd - 0.5);
+        el.trimStartSlider.value = state.trimStart;
+        el.trimStartVal.textContent = `${state.trimStart.toFixed(1)}s`;
+        if (state.playhead < state.trimStart) state.playhead = state.trimStart;
+        drawWaveform();
+      });
+
+      el.trimEndSlider.addEventListener('input', (e) => {
+        const v = parseFloat(e.target.value);
+        state.trimEnd = Math.max(v, state.trimStart + 0.5);
+        el.trimEndSlider.value = state.trimEnd;
+        el.trimEndVal.textContent = `${state.trimEnd.toFixed(1)}s`;
+        if (state.playhead > state.trimEnd) state.playhead = state.trimStart;
+        drawWaveform();
+      });
+
+      el.glideSlider.addEventListener('input', (e) => {
+        state.glideMs = parseInt(e.target.value, 10);
+        el.glideVal.textContent = `${state.glideMs} ms`;
+      });
+
+      // Extension Tabs
+      document.querySelectorAll('.ext-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const key = tab.dataset.extTab;
+          document.querySelectorAll('.ext-tab').forEach((t) => {
+            t.className = t.dataset.extTab === key
+              ? 'ext-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 transition'
+              : 'ext-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition';
+          });
+          document.querySelectorAll('.ext-panel').forEach((p) => {
+            p.classList.toggle('hidden', p.id !== `ext-panel-${key}`);
+          });
+        });
+      });
+
+      // Reverb controls
+      el.reverbToggle.addEventListener('change', (e) => {
+        state.reverbEnabled = e.target.checked;
+        applyExtensionParams();
+      });
+      el.reverbRoomSelect.addEventListener('change', (e) => {
+        state.reverbRoom = e.target.value;
+        if (state.audioCtx && nodes.reverbConvolver) {
+          nodes.reverbConvolver.buffer = createImpulseResponse(state.audioCtx, state.reverbRoom, state.reverbDecay);
+        }
+      });
+      el.reverbMixSlider.addEventListener('input', (e) => {
+        state.reverbMix = parseFloat(e.target.value);
+        el.reverbMixVal.textContent = `${Math.round(state.reverbMix * 100)}%`;
+        applyExtensionParams();
+      });
+      el.reverbDecaySlider.addEventListener('input', (e) => {
+        state.reverbDecay = parseFloat(e.target.value);
+        el.reverbDecayVal.textContent = `${state.reverbDecay.toFixed(1)} s`;
+        if (state.audioCtx && nodes.reverbConvolver) {
+          nodes.reverbConvolver.buffer = createImpulseResponse(state.audioCtx, state.reverbRoom, state.reverbDecay);
+        }
+      });
+
+      // EQ controls
+      function syncEqUI() {
+        el.eqBassSlider.value = state.eqBass;
+        el.eqBassVal.textContent = `${state.eqBass > 0 ? '+' : ''}${state.eqBass} dB`;
+        el.eqMidSlider.value = state.eqMid;
+        el.eqMidVal.textContent = `${state.eqMid > 0 ? '+' : ''}${state.eqMid} dB`;
+        el.eqTrebleSlider.value = state.eqTreble;
+        el.eqTrebleVal.textContent = `${state.eqTreble > 0 ? '+' : ''}${state.eqTreble} dB`;
+        applyExtensionParams();
+      }
+      el.eqBassSlider.addEventListener('input', (e) => { state.eqBass = parseFloat(e.target.value); syncEqUI(); });
+      el.eqMidSlider.addEventListener('input', (e) => { state.eqMid = parseFloat(e.target.value); syncEqUI(); });
+      el.eqTrebleSlider.addEventListener('input', (e) => { state.eqTreble = parseFloat(e.target.value); syncEqUI(); });
+
+      const eqPresets = {
+        flat: [0, 0, 0],
+        bass: [7.5, -1, 1.5],
+        vocal: [-2, 4.5, 3],
+        lofi: [3, 1, -6],
+        bright: [-1, 1.5, 6.5],
+      };
+      document.querySelectorAll('.eq-preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const vals = eqPresets[btn.dataset.eq] || [0, 0, 0];
+          [state.eqBass, state.eqMid, state.eqTreble] = vals;
+          syncEqUI();
+        });
+      });
+
+      // Ping-pong delay controls
+      el.delayToggle.addEventListener('change', (e) => { state.delayEnabled = e.target.checked; applyExtensionParams(); });
+      el.delayTimeSlider.addEventListener('input', (e) => {
+        state.delayTime = parseFloat(e.target.value);
+        el.delayTimeVal.textContent = `${Math.round(state.delayTime * 1000)} ms`;
+        applyExtensionParams();
+      });
+      el.delayFeedbackSlider.addEventListener('input', (e) => {
+        state.delayFeedback = parseFloat(e.target.value);
+        el.delayFeedbackVal.textContent = `${Math.round(state.delayFeedback * 100)}%`;
+        applyExtensionParams();
+      });
+      el.delayMixSlider.addEventListener('input', (e) => {
+        state.delayMix = parseFloat(e.target.value);
+        el.delayMixVal.textContent = `${Math.round(state.delayMix * 100)}%`;
+        applyExtensionParams();
+      });
+
+      // Haas & Tone Filter
+      el.haasSlider.addEventListener('input', (e) => {
+        state.haasMs = parseInt(e.target.value, 10);
+        el.haasVal.textContent = `${state.haasMs} ms`;
+        applyExtensionParams();
+      });
+      el.toneLpfSlider.addEventListener('input', (e) => {
+        state.toneLpfHz = parseInt(e.target.value, 10);
+        el.toneLpfVal.textContent = state.toneLpfHz >= 1000 ? `${(state.toneLpfHz / 1000).toFixed(1)} kHz` : `${state.toneLpfHz} Hz`;
+        applyExtensionParams();
+      });
+      el.driveSlider.addEventListener('input', (e) => {
+        state.driveAmount = parseInt(e.target.value, 10);
+        el.driveVal.textContent = `${state.driveAmount}%`;
+        if (nodes.shaper) nodes.shaper.curve = makeDistortionCurve(state.driveAmount);
+      });
+
+      // Binaural beats
+      el.binauralToggle.addEventListener('change', (e) => { state.binauralEnabled = e.target.checked; updateBinauralEngine(); });
+      el.binauralPresetSelect.addEventListener('change', (e) => { state.binauralBeatHz = parseFloat(e.target.value); updateBinauralEngine(); });
+      el.binauralCarrierSlider.addEventListener('input', (e) => {
+        state.binauralCarrierHz = parseFloat(e.target.value);
+        el.binauralCarrierVal.textContent = `${state.binauralCarrierHz} Hz`;
+        updateBinauralEngine();
+      });
+      el.binauralVolSlider.addEventListener('input', (e) => {
+        state.binauralVol = parseFloat(e.target.value);
+        el.binauralVolVal.textContent = `${Math.round(state.binauralVol * 100)}%`;
+        updateBinauralEngine();
+      });
+
+      // Master Presets
+      const masterPresets = {
+        classic8d: { motionMode: 'orbitCW', distance: 2.6, elevation: 0, orbitSpeed: 0.14, reverbEnabled: true, reverbRoom: 'concert', reverbMix: 0.34, reverbDecay: 2.6, eqBass: 1.5, eqMid: 0, eqTreble: 1, delayEnabled: false, haasMs: 4 },
+        closeAsmr: { motionMode: 'pendulum', distance: 0.5, elevation: 0, orbitSpeed: 0.18, reverbEnabled: true, reverbRoom: 'small', reverbMix: 0.12, reverbDecay: 0.8, eqBass: -1, eqMid: 2, eqTreble: 4, delayEnabled: false, haasMs: 0 },
+        cosmicHall: { motionMode: 'drift', distance: 4.5, elevation: 1.5, orbitSpeed: 0.09, reverbEnabled: true, reverbRoom: 'cosmic', reverbMix: 0.58, reverbDecay: 4.8, eqBass: 2, eqMid: -1, eqTreble: 3, delayEnabled: true, haasMs: 10 },
+        pingPongLR: { motionMode: 'pendulum', distance: 1.6, elevation: 0, orbitSpeed: 0.35, reverbEnabled: true, reverbRoom: 'studio', reverbMix: 0.2, reverbDecay: 1.4, eqBass: 0, eqMid: 1, eqTreble: 2, delayEnabled: true, haasMs: 8 },
+        clubBass: { motionMode: 'figure8', distance: 2.0, elevation: -0.5, orbitSpeed: 0.22, reverbEnabled: true, reverbRoom: 'concert', reverbMix: 0.26, reverbDecay: 1.8, eqBass: 8, eqMid: -1.5, eqTreble: 2.5, delayEnabled: false, haasMs: 6 },
+      };
+
+      function applyPresetObject(p) {
+        Object.assign(state, p);
+        setMotionMode(state.motionMode);
+        el.distanceSlider.value = state.distance;
+        el.distanceVal.textContent = `${state.distance.toFixed(1)} m`;
+        el.elevationSlider.value = state.elevation;
+        el.elevationVal.textContent = `${state.elevation.toFixed(1)} m`;
+        el.orbitSpeedSlider.value = state.orbitSpeed;
+        el.orbitSpeedVal.textContent = `${state.orbitSpeed.toFixed(2)} Hz (${(1 / state.orbitSpeed).toFixed(1)}s)`;
+        el.reverbToggle.checked = state.reverbEnabled;
+        el.reverbRoomSelect.value = state.reverbRoom;
+        el.reverbMixSlider.value = state.reverbMix;
+        el.reverbMixVal.textContent = `${Math.round(state.reverbMix * 100)}%`;
+        el.reverbDecaySlider.value = state.reverbDecay;
+        el.reverbDecayVal.textContent = `${state.reverbDecay.toFixed(1)} s`;
+        el.delayToggle.checked = state.delayEnabled;
+        el.haasSlider.value = state.haasMs;
+        el.haasVal.textContent = `${state.haasMs} ms`;
+        syncEqUI();
+        if (state.audioCtx && nodes.reverbConvolver) {
+          nodes.reverbConvolver.buffer = createImpulseResponse(state.audioCtx, state.reverbRoom, state.reverbDecay);
+        }
+        applyExtensionParams();
+      }
+
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const p = masterPresets[btn.dataset.preset];
+          if (!p) return;
+          applyPresetObject(p);
+          document.querySelectorAll('.preset-btn').forEach((b) => {
+            b.className = b === btn
+              ? 'preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/25 transition'
+              : 'preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition';
+          });
+          showToast(`Applied "${btn.textContent}" preset`, 'info');
+        });
+      });
+
+      el.savePresetBtn.addEventListener('click', () => {
+        try {
+          const snapshot = {
+            motionMode: state.motionMode, azimuthDeg: state.azimuthDeg, distance: state.distance,
+            elevation: state.elevation, orbitSpeed: state.orbitSpeed, reverbEnabled: state.reverbEnabled,
+            reverbRoom: state.reverbRoom, reverbMix: state.reverbMix, reverbDecay: state.reverbDecay,
+            eqBass: state.eqBass, eqMid: state.eqMid, eqTreble: state.eqTreble,
+            delayEnabled: state.delayEnabled, delayTime: state.delayTime, delayFeedback: state.delayFeedback,
+            delayMix: state.delayMix, haasMs: state.haasMs, toneLpfHz: state.toneLpfHz,
+          };
+          localStorage.setItem('spatial_8d_custom_preset', JSON.stringify(snapshot));
+          showToast('Saved your custom 8D setup!', 'success');
+        } catch (_) {
+          showToast('Storage unavailable in this browser context.', 'warn');
+        }
+      });
+
+      el.loadPresetBtn.addEventListener('click', () => {
+        try {
+          const raw = localStorage.getItem('spatial_8d_custom_preset');
+          if (!raw) { showToast('No saved custom setup yet.', 'warn'); return; }
+          applyPresetObject(JSON.parse(raw));
+          showToast('Loaded your saved 8D setup!', 'success');
+        } catch (_) {
+          showToast('Could not load saved setup.', 'error');
+        }
+      });
+
+      // Keyboard shortcut: Space to Play/Pause
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space' && !['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
+          e.preventDefault();
+          if (state.isPlaying) pausePlayback();
+          else startPlayback();
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        drawWaveform();
+        drawRadar(0);
+      });
+
+      // =========================================================================
+      // INIT
+      // =========================================================================
+      window.addEventListener('load', () => {
+        lucide.createIcons({ icons: lucide.icons, nameAttr: 'data-lucide' });
+        renderSegmentsUI();
+        drawRadar(0);
+        drawWaveform();
+        requestAnimationFrame(animLoop);
+        loadDemoTrack('synth').catch(() => {});
+      });
+    })();
+  </script>
+</body>
+</html>
